@@ -338,7 +338,7 @@ details.help[open]>summary::after{content:"▴"}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.03.2'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.03.3'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -2576,6 +2576,10 @@ function vProfile(){PROF=profIndex();$('#view').innerHTML=`<div class="panel"><d
  <div style="display:flex;flex-direction:column;gap:8px">${PROF.list.map(x=>{const pk=profPeek(x.id),on=x.id===PROF.active;return `<div class="panel" style="padding:12px;${on?'border-color:var(--acc)':''}"><div class="row" style="justify-content:space-between"><div><b>${esc(x.name)}</b> ${on?'<span class="tag" style="background:var(--acc);color:#0b1020">사용 중</span>':''}
   <div class="mut" style="font-size:12.5px">${pk?`${pk.code&&TEAMS[pk.code]?TEAMS[pk.code][0]:'구단 미선택'} · ${esc(pk.team)} · ${TIERS[pk.tier]?TIERS[pk.tier].n:''} 리그 · 🪙 ${fmt(pk.coins)} · 카드 ${pk.cards}장 · ${pk.rec.w}승 ${pk.rec.l}패`:'새 프로필'}</div></div>
   <div class="row">${on?'':`<button class="btn sm" onclick="profSwitch('${x.id}')">전환</button>`}<button class="btn sec sm" onclick="profRename('${x.id}')">이름 변경</button><button class="btn sec sm" onclick="profDel('${x.id}')">${x.id==='main'?'🗑️ 초기화':'🗑️ 삭제'}</button></div></div></div>`}).join('')}</div></div>
+ <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">🏀 선수단 저장 · 불러오기</h2>
+ <p class="mut" style="font-size:12.5px;margin:0 0 10px">보유 선수 카드(강화·별·뱃지 포함)와 라인업만 저장해요. 코인·리그·기록은 그대로예요. 슬롯은 이 기기에 저장되고, 코드나 파일로 다른 기기에 옮길 수도 있어요.</p>
+ ${rosterSlotsHTML()}
+ <div class="row" style="margin-top:10px"><button class="btn sm" onclick="rosterSaveUI()">💾 지금 선수단 저장</button><button class="btn sec sm" onclick="rosterExportUI()">📤 코드·파일로 내보내기</button><button class="btn sec sm" onclick="rosterImportUI()">📥 코드·파일 불러오기</button></div></div>
  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">💾 계정 내보내기 · 불러오기</h2>
  <p class="mut" style="font-size:12.5px;margin:0 0 10px">웹 ↔ 앱(APK), 다른 폰·PC로 계정을 옮길 때 써요. 내보내기로 나온 <b>저장 코드</b>를 복사해서, 옮길 곳의 👤 프로필 → 📥 불러오기에 붙여넣으면 돼요. 파일(.txt)로 저장·불러오기도 돼요.</p>
  <div class="row"><button class="btn sm" onclick="saveExportUI()">📤 지금 프로필 내보내기</button><button class="btn sec sm" onclick="saveImportUI()">📥 계정 불러오기</button></div></div>
@@ -2605,6 +2609,46 @@ function admMax(){if(!isAdmin())return;[...S.lineup.st,...S.lineup.bn].filter(Bo
 function admTier(i){if(!isAdmin())return;S.tier=i;S.maxTier=Math.max(S.maxTier||0,i);S.season=newSeason();save();render();toast(`🏆 ${TIERS[i].n} 리그 새 시즌`);adminUI()}
 function admUnlock(){if(!isAdmin())return;S.maxTier=TIERS.length-1;save();toast('🔓 모든 리그 열림');adminUI()}
 function admEndSeason(){if(!isAdmin())return;if(SIM.on){toast('시뮬레이션을 먼저 멈춰주세요');return}let g=0;while(S.season&&!S.season.done&&g++<400){const o=nextOpp();if(!o)break;playAutoGame(o)}save();render();toast('⏭ 시즌 종료 — 결과는 기록실에서');adminUI()}
+/* ---------- 🏀 선수단 저장 · 불러오기 (카드 + 라인업만) ---------- */
+const RSLOT_KEY='hoopLegends_rosterSlots',RSLOT_MAX=5;
+function rosterSlots(){try{const a=JSON.parse(localStorage.getItem(RSLOT_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function rosterSlotsPut(a){try{localStorage.setItem(RSLOT_KEY,JSON.stringify(a));return true}catch(e){toast('저장 공간이 부족해요');return false}}
+function rosterPack(){return {v:1,inv:JSON.parse(JSON.stringify(S.inv)),lineup:JSON.parse(JSON.stringify(S.lineup)),nextUid:S.nextUid,team:S.teamName||'',code:S.myCode||'',ovr:(()=>{try{return myTeamOvr()}catch(e){return 0}})(),at:Date.now()}}
+function rosterValid(o){return o&&Array.isArray(o.inv)&&o.lineup&&Array.isArray(o.lineup.st)&&Array.isArray(o.lineup.bn)&&o.inv.every(x=>x&&typeof x.uid==='number'&&CARDS[x.id])}
+function rosterStars(o){const own=new Set(o.inv.map(x=>x.uid));return o.lineup.st.filter(u=>u!=null&&own.has(u)).map(u=>{const it=o.inv.find(x=>x.uid===u);return CARDS[it.id].name}).slice(0,5)}
+function rosterSlotsHTML(){const a=rosterSlots();if(!a.length)return '<div class="mut" style="font-size:12.5px">저장된 선수단이 없어요.</div>';
+ return `<div style="display:flex;flex-direction:column;gap:6px">${a.map((o,i)=>`<div class="panel" style="padding:10px 12px"><div class="row" style="justify-content:space-between;gap:8px"><div style="min-width:0"><b>${esc(o.name||('슬롯 '+(i+1)))}</b> <span class="mut" style="font-size:12px">· 카드 ${o.inv.length}장${o.ovr?` · 팀 OVR ${o.ovr}`:''} · ${new Date(o.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+  <div class="mut" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">주전: ${esc(rosterStars(o).join(', ')||'-')}</div></div>
+  <div class="row" style="flex:none"><button class="btn sm" onclick="rosterLoadSlot(${i})">불러오기</button><button class="btn sec sm" onclick="rosterOverSlot(${i})">덮어쓰기</button><button class="btn sec sm" onclick="rosterDelSlot(${i})">🗑️</button></div></div></div>`).join('')}</div>`}
+function rosterSaveUI(){const a=rosterSlots();if(a.length>=RSLOT_MAX){toast(`슬롯이 ${RSLOT_MAX}개 다 찼어요 — 덮어쓰기나 삭제를 써주세요`);return}
+ profNameModal('💾 선수단 저장',`${S.teamName||'우리 팀'} ${a.length+1}`,v=>{const o=rosterPack();o.name=v;a.push(o);if(rosterSlotsPut(a)){vProfile();toast(`💾 저장했어요: ${v}`)}})}
+function rosterOverSlot(i){const a=rosterSlots();if(!a[i])return;askConfirm(`'${a[i].name}' 슬롯을 지금 선수단으로 덮어쓸까요?`,()=>{const o=rosterPack();o.name=a[i].name;a[i]=o;if(rosterSlotsPut(a)){vProfile();toast('💾 덮어썼어요')}})}
+function rosterDelSlot(i){const a=rosterSlots();if(!a[i])return;askConfirm(`'${a[i].name}' 슬롯을 지울까요?`,()=>{a.splice(i,1);rosterSlotsPut(a);vProfile();toast('🗑️ 지웠어요')})}
+function rosterApply(o){if(SIM.on){toast('📻 시뮬레이션을 먼저 멈춰주세요');return false}if(G){toast('경기 중에는 불러올 수 없어요');return false}
+ S.inv=JSON.parse(JSON.stringify(o.inv));const own=new Set(S.inv.map(x=>x.uid));const fix=arr=>arr.slice(0,5).map(u=>u!=null&&own.has(u)?u:null);
+ S.lineup={st:fix(o.lineup.st),bn:fix(o.lineup.bn)};while(S.lineup.st.length<5)S.lineup.st.push(null);while(S.lineup.bn.length<5)S.lineup.bn.push(null);
+ S.nextUid=Math.max(S.nextUid||1,o.nextUid||1,...S.inv.map(x=>x.uid+1));save();render();return true}
+function rosterLoadSlot(i){const o=rosterSlots()[i];if(!o||!rosterValid(o)){toast('슬롯 데이터가 손상됐어요');return}
+ askConfirm(`'${o.name}' 선수단을 불러올까요? 지금 보유 카드와 라인업이 이 슬롯으로 바뀌어요 (코인·리그·기록은 그대로). 지금 선수단을 남기려면 먼저 저장하세요.`,()=>{if(rosterApply(o)){vProfile();toast(`📥 불러왔어요: ${o.name}`)}})}
+async function rosterEncode(o){const bytes=new TextEncoder().encode(JSON.stringify(o));
+ if(typeof CompressionStream!=='undefined'){try{const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));return 'HLTEAM1:'+b64FromBytes(new Uint8Array(await new Response(st).arrayBuffer()))}catch(e){}}
+ return 'HLTEAM0:'+b64FromBytes(bytes)}
+async function rosterDecode(code){const m=String(code||'').replace(/\s+/g,'').match(/^HLTEAM([01]):(.+)$/);if(!m)throw new Error('선수단 코드가 아니에요 (HLTEAM으로 시작해야 해요)');
+ let bytes=bytesFromB64(m[2]);if(m[1]==='1'){if(typeof DecompressionStream==='undefined')throw new Error('이 기기 브라우저가 너무 오래돼서 코드를 풀 수 없어요');const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));bytes=new Uint8Array(await new Response(st).arrayBuffer())}
+ const o=JSON.parse(new TextDecoder().decode(bytes));if(!rosterValid(o))throw new Error('후프 레전즈 선수단 데이터가 아니에요');return o}
+async function rosterExportUI(){let code;try{code=await rosterEncode(rosterPack())}catch(e){toast('내보내기 실패: '+e.message);return}
+ openModal(`<h2>📤 선수단 내보내기</h2><p class="mut" style="font-size:12.5px;margin-top:-4px">${esc(S.teamName||'')} · 카드 ${S.inv.length}장 · 코드 ${fmt(code.length)}자</p>
+ <textarea id="expCode" readonly style="width:100%;height:140px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--txt);font-size:11px;word-break:break-all">${code}</textarea>
+ <div class="row" style="margin-top:8px"><button class="btn" onclick="expCopy()">📋 코드 복사</button><button class="btn sec" onclick="expFile()">💾 파일로 저장</button></div>
+ <p class="mut" style="font-size:12px">옮길 곳의 👤 프로필 → 🏀 선수단 → 📥 코드·파일 불러오기에 넣으면 돼요.</p>`)}
+function rosterImportUI(){openModal(`<h2>📥 선수단 불러오기</h2><p class="mut" style="font-size:12.5px;margin-top:-4px">내보낸 선수단 코드(HLTEAM…)를 붙여넣거나 저장해 둔 .txt 파일을 고르세요.</p>
+ <textarea id="impCode" placeholder="HLTEAM1:..." style="width:100%;height:120px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--txt);font-size:11px;word-break:break-all"></textarea>
+ <div class="row" style="margin-top:6px"><label class="btn sec sm" style="cursor:pointer">📂 파일에서 불러오기<input type="file" accept=".txt,text/plain" style="display:none" onchange="impFile(this)"></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="rosterImpDo(true)">💾 슬롯에 저장만</button><button class="btn sec" onclick="rosterImpDo(false)">⚡ 바로 내 선수단으로</button></div>
+ <p class="mut" style="font-size:12px">바로 적용하면 지금 보유 카드와 라인업이 바뀌어요. 코인·리그·기록은 그대로예요.</p>`)}
+async function rosterImpDo(toSlot){const t=$('#impCode');let o;try{o=await rosterDecode(t&&t.value)}catch(e){toast('❌ '+e.message);return}
+ if(toSlot){const a=rosterSlots();if(a.length>=RSLOT_MAX){toast(`슬롯이 ${RSLOT_MAX}개 다 찼어요 — 하나 지워주세요`);return}o.name=(o.team||'불러온 선수단')+' (불러옴)';a.push(o);if(rosterSlotsPut(a)){closeModal();vProfile();toast('💾 슬롯에 저장했어요')}return}
+ askConfirm(`이 선수단(카드 ${o.inv.length}장)을 바로 적용할까요? 지금 보유 카드와 라인업이 바뀌어요.`,()=>{if(rosterApply(o)){vProfile();toast('📥 선수단을 불러왔어요')}},()=>rosterImportUI())}
 /* ---------- 💾 저장 코드: JSON → gzip(가능하면) → base64 ---------- */
 function b64FromBytes(u){let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(bin)}
 function bytesFromB64(b){const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
