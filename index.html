@@ -262,7 +262,7 @@ body.in-arcade .sb{margin-top:8px}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.02.5'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.02.6'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -753,7 +753,12 @@ harden20|제임스 하든|2020|HOU|SG|13|96,87,90,86,66,99,82,49,49,82,78,87,64
 jmurray23|자말 머레이|2023|DEN|PG|27|90,86,83,82,47,99,80,40,45,77,75,87,55
 lamelo22|라멜로 볼|2022|CHA|PG|1|94,91,82,81,46,99,79,39,44,76,74,86,54
 dlo19|디안젤로 러셀|2019|BKN|PG|1|89,85,82,81,46,99,79,39,44,76,74,86,54
-poole22|조던 풀|2022|GSW|SG|3|85,75,84,80,60,99,76,43,43,76,72,81,58`;
+poole22|조던 풀|2022|GSW|SG|3|85,75,84,80,60,99,76,43,43,76,72,81,58
+artest04|론 아테스트|2004|IND|SF|91|83,78,85,85,83,84,91,63,58,99,91,81,75
+camby07|마커스 캠비|2007|DEN|C|23|62,68,74,84,86,42,70,98,89,70,88,78,99
+rodman90|데니스 로드킹|1990|DET|SF|10|81,76,83,83,81,82,84,61,59,89,83,79,82
+mourning99|알론조 모닝스|1999|MIA|C|33|63,69,75,85,87,43,76,99,87,79,95,79,93
+dray17|드레이먼드 초록|2017|GSW|PF|23|72,81,82,84,84,70,79,77,77,82,86,82,88`;
 // AI 팀 로스터 (PG,SG,SF,PF,C, 벤치...)  F = 무명 선수
 const AI_ROSTERS={
  CHI:'paxson91,jordan96,pippen96,rodman96,longley96,kerr96,kukoc96,grant91',
@@ -824,7 +829,7 @@ const AWARDS={
  MVP:{n:'MVP',lab:'🏆 MVP',w:45,ids:'jordan88,jordan91,jordan96,jordan98,magic87,magic90,bird85,bird86,hakeem94,duncan03,lebron09,lebron12,lebron13,curry15,curry16,giannis20,giannis21,jokic22,jokic24,embiid23,sga25,harden18,russ17,kareem72,wilt67,russell65,nash05,nash06,dirk07,kobe08,shaq00,iverson01,malone97,malone99,barkley93,robinson95,moses83,reed70,rose11,jordan92,bird84,magic89,kareem71,lebron10,duncan02,erving81,moses82,jokic21,cowens73,durant14,kareem80,garnett04,mcadoo75,walton77,cousy57,giannis19,kareem74',boost:st=>st.map(v=>v+4)},
  FMVP:{n:'파이널 MVP',lab:'🏅 F-MVP',w:40,ids:'jordan91,jordan93,jordan96,jordan98,magic87,bird86,hakeem94,hakeem95,shaq00,shaq02,duncan99,duncan03,kawhi14,kobe09,lebron12,lebron13,lebron16,lebron20,dirk11,durant17,curry22,kawhi19,giannis21,jokic23,tatum24,wade06,pierce08,iggy15,parker07,billups04,barry75,sga25,dumars89,reed70,moses83,isiah90,jordan92,bird84,magic80,kareem71,kareem85,duncan05,kobe10,shaq01,worthy88,havlicek74,durant18,jbrown24,walton77,unseld75,wilt72',boost:st=>st.map(v=>v+5)},
  ICON:{n:'NBA 레전드',lab:'🌟 NBA 레전드',w:0,ids:'jordan96,pippen96,magic87,kareem80,kobe06,shaq00,bird86,russell65,curry16,duncan03,wade06,hakeem94,lebron16,dirk11,giannis21,jokic24,wilt62,erving83,durant14,russ17,malone97,stockton97,isiah89,nash05,barkley93,ewing90,carter01,kawhi19,tmac03,penny96',boost:st=>st.map(v=>v+8)},
- DPOY:{n:'올해의 수비수',lab:'🛡️ DPOY',w:15,ids:'jordan88,kawhi16,mutombo01,hakeem94,garnett08,howard09,gobert18,giannis20,smart22,wemby25,mgasol13,jjj23,payton96,eaton85,mobley25,hakeem93',boost:st=>st.map((v,i)=>v+([6,7,9,10,12].includes(i)?8:2))}};
+ DPOY:{n:'올해의 수비수',lab:'🛡️ DPOY',w:15,ids:'jordan88,kawhi16,mutombo01,hakeem94,garnett08,howard09,gobert18,giannis20,smart22,wemby25,mgasol13,jjj23,payton96,eaton85,mobley25,hakeem93,artest04,camby07,rodman90,mourning99,dray17',boost:st=>st.map((v,i)=>v+([6,7,9,10,12].includes(i)?8:2))}};
 Object.entries(AWARDS).forEach(([k,a])=>a.ids.split(',').forEach(bid=>{const b=CARDS[bid];if(!b)return;
  const c={...b,id:bid+'_'+k,base:bid,award:k,top:false,st:a.boost(b.st)};c.ovr=calcOvr(c.st,c.pos);c.grade='A';CARDS[c.id]=c;CARD_LIST.push(c)}));
 /* ---------- 🌏 국가대표 카드: 같은 대표팀끼리 모으면 🌏 국대 시너지 ---------- */
@@ -891,8 +896,10 @@ const ALLSYN=new Set(['MVP','FMVP','DPOY','ICON']); // 팀 상관없이 시너�
  ✍️ SIG: 선수별 시그니처 순간 — 전 능력치 +3 + 그 장면에 맞는 능력치 대폭↑ (예: 트리플더블 = 패스·리바운드)
  둘 다 원래 팀 기준 시너지 + 우리 팀 선수면 🌟 레전드 보너스 */
 const DEEP_IDS=new Set('curry15,curry16,curry21,lillard20,lillard24,dame21,trae22,trae24,hali24,hali25,harden19,harden20,luka24,arenas06,kemba18,jmurray23,lamelo22,dlo19,poole22'.split(','));
-const CLUTCH_IDS=new Set('jordan87,jordan88,jordan91,jordan92,jordan93,jordan96,jordan98,kobe01,kobe03,kobe06,kobe08,kobe09,kobe10,west70,bird84,bird85,bird86,bird87,reggie94,reggie98,horry03,fisher09,lillard20,lillard24,dame20,dame21,kawhi19,irving16,dirk07,dirk11,ray13,rallen06,stockton97,isiah88,isiah89,isiah90,pierce08,derozan22,brunson24,brunson25,jmurray23,tmac03,tmac05,cassell95,cassell04,butler20,butler23,luka24,mitchell21,booker21,kemba16,kemba18,kemba19,iverson01,wade06,lebron16,curry16,durant17'.split(','));
-const isClutch=c=>!!c&&CLUTCH_IDS.has(c.base||c.id);
+const CLUTCH_S={"jordan98":"더 라스트 샷 (1998 파이널)","kobe09":"클러치 맘바 (2009 우승)","west70":"미스터 클러치 · 하프코트 버저비터","bird87":"더 스틸 (1987 동부결승)","reggie94":"MSG 4쿼터 25점","horry03":"빅샷 밥","fisher09":"파이널 동점 3점 (2009)","ray13":"코너 3점 (2013 파이널 6차전)","lillard20":"버블 데임 타임","kawhi19":"네 번 튕긴 버저비터 (2019)","irving16":"더 샷 (2016 파이널 7차전)","dirk11":"4쿼터의 사나이 (2011 우승)","stockton97":"더 샷 (1997 서부결승)","isiah88":"발목 부상 3쿼터 25점 (1988 파이널)","pierce08":"2008 파이널 MVP","derozan22":"연속 버저비터 (2022)","brunson24":"플레이오프 4쿼터 지배자","jmurray23":"플레이오프 클러치 (2023 우승)","tmac05":"35초 13점","cassell04":"빅샷 카셀","butler20":"버블 파이널 트리플더블","luka24":"스텝백 버저비터 (2024 서부결승)","kemba19":"클러치 켐바","iverson01":"스텝오버 (2001 파이널)","lebron16":"더 블록 (2016 파이널 7차전)","curry16":"로고 버저비터 (2016 OKC전)","durant17":"르브론 앞 풀업 3점 (2017 파이널)"};
+const DEF_S={"russell65":"11번 우승의 수비 앵커","hakeem94":"DPOY · 드림 디펜스","jordan88":"DPOY · MVP 동시 수상","pippen96":"올디펜시브 1st (72승)","rodman90":"DPOY · 배드보이스","payton96":"DPOY · 더 글러브","mutombo01":"DPOY · 핑거 웨그","wallace04":"빅 벤 (2004 우승)","kawhi16":"DPOY · 클로","garnett08":"DPOY (2008 우승)","howard09":"DPOY · 슈퍼맨","gobert18":"DPOY · 스티플 타워","giannis20":"DPOY · MVP 동시 수상","smart22":"DPOY · 허슬","wemby25":"블록왕","mgasol13":"DPOY · 그릿 앤 그라인드","jjj23":"DPOY · 블록왕","mobley25":"DPOY","eaton85":"DPOY · 시즌 456블록","tallen13":"그라인드 하우스 락다운","bowen05":"스퍼스 퍼리미터 락다운","cooper87":"DPOY · 쇼타임 스토퍼","prince04":"더 블록 (2004 동부결승)","holiday21":"파이널 결정적 스틸 (2021)","battier13":"히트 스토퍼","dumars89":"조던 룰 (1989 우승)","frazier70":"클라이드의 스틸","moncrief86":"2회 DPOY 가드","artest04":"DPOY · 론 아테스트","camby07":"DPOY · 블록왕","mourning99":"DPOY · 블록왕","dray17":"DPOY (2017 우승)","thurmond67":"림 프로텍터"};
+const isClutch=c=>!!c&&!!CLUTCH_S[c.base||c.id];
+const isDefS=c=>!!c&&!!DEF_S[c.base||c.id];
 const isDeep=c=>!!c&&DEEP_IDS.has(c.base||c.id);
 const SCR_IDS='robinson94,lebron08,archibald73,wilkins86,mcadoo75,arenas07,jordan87,jordan88,jordan91,jordan93,jordan96,jordan98,iverson01,iverson05,kobe06,tmac03,durant12,durant14,harden18,harden19,curry16,curry21,russ17,embiid23,wilt62,gervin78,maravich77,dantley84,king85,shaq00,shaq95,melo13,wade09,luka24,sga25,kareem72';
 const SIG_LIST=['russ17:트리플더블 시즌:pa+10,reb+10','oscar71:트리플더블의 원조:pa+10,reb+8','jokic24:트리플더블 머신:pa+10,reb+8','luka24:루카 매직:pa+8,thr+8','magic87:쇼타임:pa+12,iq+6',
@@ -1246,7 +1253,7 @@ function myRosterCards(){return {st:S.lineup.st.map(u=>u?invGet(u):null),bn:S.li
  (종결 카드 수 제한·페널티 없음 — 대신 MVP·FMVP 카드가 합쳐서 2장 제한) */
 const DYN_MAX=5;
 // 🏟️ 구단 밸런스 보정: 모든 구단의 이론상 최대 팀 OVR이 같아지도록, 상대적으로 약한 구단의 라인업 전원 능력치에 더해짐 (bestRoster 기준으로 계산한 값)
-let TEAM_EQ={"CHI":2.1,"LAL":0.7,"BOS":1.4,"GSW":2.1,"SAS":2.8,"MIA":0.7,"HOU":3.5,"CLE":3.5,"DAL":1.4,"MIL":1.4,"DEN":4.2,"PHI":2.1,"OKC":0.7,"UTA":0,"DET":0.7,"PHX":1.4,"NYK":0.7,"TOR":4.2,"ORL":2.8,"ATL":7,"BKN":7.7,"CHA":7,"IND":7,"WAS":6.3,"MIN":7,"POR":7,"SAC":6.3,"MEM":7,"NOP":8.4,"LAC":6.3}; /* 이론상 최대 팀 OVR 같게 (v67 기준) */
+let TEAM_EQ={"CHI":2.1,"LAL":0.7,"BOS":1.4,"GSW":2.1,"SAS":2.8,"MIA":0.7,"HOU":3.5,"CLE":3.5,"DAL":1.4,"MIL":1.4,"DEN":2.8,"PHI":2.1,"OKC":0.7,"UTA":0,"DET":0.7,"PHX":1.4,"NYK":0.7,"TOR":4.2,"ORL":2.8,"ATL":7,"BKN":7.7,"CHA":7,"IND":7.7,"WAS":6.3,"MIN":7,"POR":7,"SAC":6.3,"MEM":7,"NOP":8.4,"LAC":6.3}; /* 이론상 최대 팀 OVR 같게 (v67 기준) */
 const YR_SYN=n=>n>=5?5:n>=4?4:n>=3?3:n>=2?1:0; // 📅 같은 시즌(연도) 2명 +1 · 3명 +3 · 4명 +4 · 5명↑ +5 (팀 무관)
 const FA_FR=2;
 const legBonus=(c,code)=>c.tm===code&&!c.fa?((c.award==='ICON'||c.award==='RET')?7:(c.award||c.grade==='L'||isTop(c))?5:0):0; // 🌟 우리 팀 레전드 추가 시너지
@@ -1371,7 +1378,7 @@ class Game{
   const is3=type==='three',rim=type==='lay'||type==='dunk';
   let p=this.prob(sh,type,dc[si],dc,passP!=null?oc[passP]:null,scrP!=null?oc[scrP]:null)+this.tb(s)+bonus;
   if(tD==='zone'&&rim)p-=.03;
-  const clu=isClutch(sh.c)&&this.clT;if(clu)p+=.05;
+  const clu=isClutch(sh.c)&&this.clT;if(clu)p+=.05;if(isDefS(dc[si].c))p-=.03;
   if(dm){if(dm.type==='gamble')p+=.06;if(dm.type==='double')p+=si===dm.star?-.12:.03;if(dm.type==='rim')p+=rim?-.06:is3?.03:0;if(dm.type==='perim')p+=is3?-.07:rim?.03:0}
   const og=sh.ovr-avg(oc.filter(x=>x!==sh).map(x=>x.ovr));if(og>10)p-=Math.min(.1,(og-10)*.0035); // 원맨팀 에이스는 집중 견제
   p=clamp(p,.08,{three:.58,mid:.62,lay:.76,dunk:.88}[type]||.88);
@@ -1900,20 +1907,21 @@ const SHOT_PACKS=[{k:'dnk',name:'덩커 팩',em:'💥',c:'#ff5a3d,#8f1b1b',desc:
  {k:'mid',name:'미들 장인 팩',em:'🎯',c:'#3ddc84,#0f5a3a',desc:'미들점퍼 95+ 장인',pool:c=>c.st[KI.mid]>=95},
  {k:'thr',name:'From Downtown 팩',em:'🏙️',c:'#4ea8ff,#1b2d8f',desc:'3점슛 95+ 슈터',pool:c=>c.st[KI.thr]>=95&&!isDeep(c)},
  {k:'deep',name:'From Village 팩',em:'🌌',c:'#b36bff,#1b1f4a',desc:'로고샷 딥쓰리 슈터',pool:c=>isDeep(c)},
- {k:'clutch',name:'클러치 플레이어 팩',em:'🔥',c:'#ffc83d,#b3261e',desc:'4쿼터 접전의 해결사 · 경기 막판 슛 성공률 UP',pool:c=>isClutch(c)}];
+ {k:'clutch',name:'클러치 플레이어 팩',em:'🔥',c:'#ffc83d,#b3261e',desc:'전설의 클러치 시즌 · 경기 막판 슛 성공률 UP',pool:c=>isClutch(c),lab:CLUTCH_S},
+ {k:'def',name:'수비 장인 팩',em:'🛡️',c:'#7ff0ff,#031a33',desc:'전설의 수비 시즌 · 매치업 상대 슛 성공률 DOWN',pool:c=>isDefS(c),lab:DEF_S}];
 const SHOT_COST=9000,SHOT_N=2,SHOT_ODDS={L:6,E:16,R:38,N:40};
 const shotOdds=pl=>{const o={};let t=0;['L','E','R','N'].forEach(g=>{o[g]=pl.some(c=>c.grade===g)?SHOT_ODDS[g]:0;t+=o[g]});['L','E','R','N'].forEach(g=>o[g]=Math.round(o[g]/t*1000)/10);return o};
-const shotPool=k=>CARD_LIST.filter(c=>!c.award&&!isTop(c)&&SHOT_PACKS.find(x=>x.k===k).pool(c));
-function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 스페셜 팩 <span class="mut" style="font-size:13px">슈팅 레인지별 장인 · 클러치 해결사만 나와요 · 팩당 ${SHOT_N}장</span></h2><div class="packs">${SHOT_PACKS.map(p=>{const pl=shotPool(p.k);return `<div class="pack panel">
+const shotPool=k=>{const P=SHOT_PACKS.find(x=>x.k===k);return CARD_LIST.filter(c=>!c.award&&(P.lab||!isTop(c))&&P.pool(c))};
+function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 스페셜 팩 <span class="mut" style="font-size:13px">슈팅 레인지별 장인 · 클러치 · 수비 장인 시즌만 나와요 · 팩당 ${SHOT_N}장</span></h2><div class="packs">${SHOT_PACKS.map(p=>{const pl=shotPool(p.k);return `<div class="pack panel">
  <div class="art" style="background:linear-gradient(135deg,${p.c})">${p.em}</div><h3>${p.name}</h3><div class="mut" style="font-size:13px">${p.desc} · ${pl.length}명</div>
  <div class="odds">${(()=>{const o=shotOdds(pl);return `레전드 ${o.L}% · 에픽 ${o.E}% · 레어 ${o.R}% · 노멀 ${o.N}%`})()}<br><span style="cursor:pointer;text-decoration:underline" onclick="shotList('${p.k}')">포함 선수 보기</span></div>
  <div class="row" style="justify-content:center;gap:6px"><button class="btn" ${S.coins<SHOT_COST?'disabled':''} onclick="openShotPack('${p.k}')">🪙 ${fmt(SHOT_COST)}</button><button class="btn sec" ${S.coins<SHOT_COST*10?'disabled':''} onclick="openShotPack('${p.k}',10)">×10 (🪙 ${fmt(SHOT_COST*10)})</button></div></div>`}).join('')}</div></div>`}
 function shotList(k){const p=SHOT_PACKS.find(x=>x.k===k),pl=shotPool(k).sort((a,b)=>b.ovr-a.ovr),own=ownedSet();
- openModal(`<h2>${p.em} ${p.name} 포함 선수 (${pl.length})</h2><div class="grid">${pl.map(c=>`<div onclick="cardDetail('${c.id}')" style="${own.has(c.id)?'':'opacity:.55'}">${cardHTML(c,0,{size:'fill'})}</div>`).join('')}</div>`)}
+ openModal(`<h2>${p.em} ${p.name} 포함 선수 (${pl.length})</h2><div class="grid">${pl.map(c=>`<div onclick="cardDetail('${c.id}')" style="display:flex;flex-direction:column;gap:4px;${own.has(c.id)?'':'opacity:.55'}">${cardHTML(c,0,{size:'fill'})}${p.lab?`<div class="mut" style="font-size:11px;text-align:center">'${String(c.yr).slice(2)} ${p.lab[c.id]}</div>`:''}</div>`).join('')}</div>`)}
 function openShotPack(k,cnt=1){const p=SHOT_PACKS.find(x=>x.k===k),pl=shotPool(k);if(!pl.length)return;if(S.coins<SHOT_COST*cnt){toast('코인 부족');return}S.coins-=SHOT_COST*cnt;
  const od=shotOdds(pl),got=[];for(let i=0;i<cnt*SHOT_N;i++){const g=drawGrade(od);const order=['L','E','R','N'];let gi=order.indexOf(g),sub=[];
   for(let d=0;d<4&&!sub.length;d++){sub=pl.filter(c=>c.grade===order[Math.min(3,gi+d)]);if(!sub.length)sub=pl.filter(c=>c.grade===order[Math.max(0,gi-d)])}
-  if(!sub.length)sub=pl;got.push(sub[Math.floor(rnd()*sub.length)])}
+  if(!sub.length)sub=pl;got.push(sub[pickIdx(sub.map(c=>isTop(c)?.4:1))])}
  got.forEach(c=>addCard(S,c.id));save();$('#coins').textContent=coinTxt();const sorted=got.slice().sort((a,b)=>gRank(b)-gRank(a)||b.ovr-a.ovr);
  if(got.some(c=>c.grade==='L')){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
  openModal(`<h2 style="text-align:center">${p.em} ${p.name}${cnt>1?' ×'+cnt:''}</h2><div class="grid">${sorted.map(c=>`<div class="gl-${c.grade}" onclick="cardDetail('${c.id}')">${cardHTML(c,0,{size:'fill'})}</div>`).join('')}</div>
