@@ -262,7 +262,7 @@ body.in-arcade .sb{margin-top:8px}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.02.3'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.02.4'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -1195,7 +1195,7 @@ function cardHTML(c,plus=0,o={}){const t=TEAMS[c.tm]||['내 팀','#ff7a18','#fff
  <div class="c-face">${avatar(c,t[1],t[2])}</div>
  <div class="c-ovr"${(()=>{const v=ovrOf(c,plus),o=overOf(v);return o?` style="color:${o[2]};text-shadow:0 0 .25em ${o[0]>=200?'#fff':o[1]},0 .08em .15em rgba(0,0,0,.7)"`:''})()}>${ovrOf(c,plus)}</div><div class="c-pos">${c.pos}</div>
  <div class="c-yr">'${String(c.yr).slice(2)}</div><div class="c-grade"${isTop(c)?' style="background:#ff3d6e"':''}>${c.award?AWARDS[c.award].n:isTop(c)?'종결':GRADES[c.grade].n}</div>
- ${o.bd?`<div class="c-bd">${o.bd}</div>`:''}${(o.enh!=null?o.enh:plus)?`<div class="c-plus">+${o.enh!=null?o.enh:plus}</div>`:''}${o.star?`<div class="c-star">${'★'.repeat(o.star)}${o.evo?` 🧬${o.evo}`:''}</div>`:''}${o.fa?`<div class="c-fa">FA</div>`:''}${isDeep(c)?`<div class="c-deep">🌌딥3</div>`:''}${o.count>1?`<div class="c-cnt">x${o.count}</div>`:''}
+ ${o.bd?`<div class="c-bd">${o.bd}</div>`:''}${(o.enh!=null?o.enh:plus)?`<div class="c-plus">+${o.enh!=null?o.enh:plus}</div>`:''}${o.star?`<div class="c-star">${'★'.repeat(o.star)}${o.evo?` 🧬${o.evo}`:''}</div>`:''}${o.fa?`<div class="c-fa">FA</div>`:''}${o.count>1?`<div class="c-cnt">x${o.count}</div>`:''}
  <div class="c-name">${c.name}</div><div class="c-team" style="background:${t[1]}">${t[0]}</div></div>`;
  return o.size==='fill'?`<div class="cw">${h}</div>`:h}
 /* ---------- FA 계약: 다른 팀 선수를 우리 팀 소속으로 (🏠 프랜차이즈 · 🤝 팀 케미 · 우리 팀 MVP/FMVP 추가 슬롯 인정) ---------- */
@@ -1780,7 +1780,7 @@ function cardDetail(id,backTeam){if(backTeam){const _o=openModal;openModal=(h,o)
    <button class="btn sm ${same.length?'':'sec'}" ${same.length?'':'disabled'} onclick="promote('${id}','same')">같은 선수 카드 1장 (보유 ${same.length})</button>
    <button class="btn sm ${pp.total>=pp.need?'':'sec'}" ${pp.total>=pp.need?'':'disabled'} onclick="promote('${id}','grade')">🃏 아무 카드나 재료로 (점수 ${Math.min(pp.total,pp.need)}/${pp.need})</button><button class="btn sec sm" ${(S.ap||0)<apStar(c,star)?'disabled':''} onclick="promoteAP('${id}')">🏅 재료 없이 승급 (🏅 ${apStar(c,star)})</button></div>
    <div class="mut" style="font-size:12px;margin-top:4px">같은 선수는 시즌 무관 · <b>모든 카드가 재료</b>: 노멀 1 · 레어 2 · 에픽 4 · 레전드 8 · 종결 12 · 어워드 16 · NBA 레전드 24점 (점수 낮은 카드부터 사용, 라인업·강화·뱃지 카드 제외)</div>`}
-  ${isDeep(CARDS[id])?`<div class="mut" style="font-size:12.5px;margin:6px 0">🌌 <b>딥쓰리 슈터</b> — 로고 근처에서도 쏘는 장거리 3점: 상대 외곽 수비의 견제를 절반 이하로 받고, 3점 시도가 늘어나요</div>`:''}${evoSection(id,main)}${statSection(id)}${awakenSection(id,main)}${badgeSection(id,main)}${faSection(id,main)}${hr}
+  ${evoSection(id,main)}${statSection(id)}${awakenSection(id,main)}${badgeSection(id,main)}${faSection(id,main)}${hr}
   <div class="row" style="justify-content:space-between"><span class="mut" style="font-size:13px">보유 ${copies.length}장</span><button class="btn sec sm" ${!sellable.length?'disabled':''} onclick="sell('${id}')">판매 (+${fmt(sellable.length?sellPrice(sellable[0]):SELL[c.grade])})</button></div></div>`:'<p class="mut" style="margin-top:14px">🔒 아직 보유하지 않은 카드입니다.</p>'}
  <div style="margin-top:14px">
  <div class="row" style="margin-bottom:12px">${SLOTS.map(p=>`<span class="tag">${p} ${Math.round(calcOvr(st,c.pos)*posMult(c.pos,p))}</span>`).join('')}</div>
@@ -1892,6 +1892,27 @@ const PACKS=[
  {id:'p3',name:'레전드 카드팩',em:'👑',cost:24000,n:1,odds:{L:10,E:90,R:0,N:0},desc:'에픽 이상 1장 확정 · 12회째 레전드 확정',pityL:12},
  {id:'p4',name:'구단 확정팩',em:'🏟️',cost:6000,n:3,odds:{L:2,E:14,R:40,N:44},guar:'R',team:true,desc:'고른 구단 카드 3장 · 레어 이상 1장 확정'}];
 const PITY_E=10;
+const SHOT_PACKS=[{k:'dnk',name:'덩커 팩',em:'💥',c:'#ff5a3d,#8f1b1b',desc:'덩크 95+ 하이플라이어',pool:c=>c.st[KI.dnk]>=95},
+ {k:'mid',name:'미들 장인 팩',em:'🎯',c:'#3ddc84,#0f5a3a',desc:'미들점퍼 95+ 장인',pool:c=>c.st[KI.mid]>=95},
+ {k:'thr',name:'From Downtown 팩',em:'🏙️',c:'#4ea8ff,#1b2d8f',desc:'3점슛 95+ 슈터',pool:c=>c.st[KI.thr]>=95&&!isDeep(c)},
+ {k:'deep',name:'From Village 팩',em:'🌌',c:'#b36bff,#1b1f4a',desc:'로고샷 딥쓰리 슈터',pool:c=>isDeep(c)}];
+const SHOT_COST=9000,SHOT_N=2,SHOT_ODDS={L:6,E:16,R:38,N:40};
+const shotOdds=pl=>{const o={};let t=0;['L','E','R','N'].forEach(g=>{o[g]=pl.some(c=>c.grade===g)?SHOT_ODDS[g]:0;t+=o[g]});['L','E','R','N'].forEach(g=>o[g]=Math.round(o[g]/t*1000)/10);return o};
+const shotPool=k=>CARD_LIST.filter(c=>!c.award&&!isTop(c)&&SHOT_PACKS.find(x=>x.k===k).pool(c));
+function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 슈팅 스페셜 팩 <span class="mut" style="font-size:13px">슈팅 레인지별 장인만 나와요 · 팩당 ${SHOT_N}장</span></h2><div class="packs">${SHOT_PACKS.map(p=>{const pl=shotPool(p.k);return `<div class="pack panel">
+ <div class="art" style="background:linear-gradient(135deg,${p.c})">${p.em}</div><h3>${p.name}</h3><div class="mut" style="font-size:13px">${p.desc} · ${pl.length}명</div>
+ <div class="odds">${(()=>{const o=shotOdds(pl);return `레전드 ${o.L}% · 에픽 ${o.E}% · 레어 ${o.R}% · 노멀 ${o.N}%`})()}<br><span style="cursor:pointer;text-decoration:underline" onclick="shotList('${p.k}')">포함 선수 보기</span></div>
+ <div class="row" style="justify-content:center;gap:6px"><button class="btn" ${S.coins<SHOT_COST?'disabled':''} onclick="openShotPack('${p.k}')">🪙 ${fmt(SHOT_COST)}</button><button class="btn sec" ${S.coins<SHOT_COST*10?'disabled':''} onclick="openShotPack('${p.k}',10)">×10 (🪙 ${fmt(SHOT_COST*10)})</button></div></div>`}).join('')}</div></div>`}
+function shotList(k){const p=SHOT_PACKS.find(x=>x.k===k),pl=shotPool(k).sort((a,b)=>b.ovr-a.ovr),own=ownedSet();
+ openModal(`<h2>${p.em} ${p.name} 포함 선수 (${pl.length})</h2><div class="grid">${pl.map(c=>`<div onclick="cardDetail('${c.id}')" style="${own.has(c.id)?'':'opacity:.55'}">${cardHTML(c,0,{size:'fill'})}</div>`).join('')}</div>`)}
+function openShotPack(k,cnt=1){const p=SHOT_PACKS.find(x=>x.k===k),pl=shotPool(k);if(!pl.length)return;if(S.coins<SHOT_COST*cnt){toast('코인 부족');return}S.coins-=SHOT_COST*cnt;
+ const od=shotOdds(pl),got=[];for(let i=0;i<cnt*SHOT_N;i++){const g=drawGrade(od);const order=['L','E','R','N'];let gi=order.indexOf(g),sub=[];
+  for(let d=0;d<4&&!sub.length;d++){sub=pl.filter(c=>c.grade===order[Math.min(3,gi+d)]);if(!sub.length)sub=pl.filter(c=>c.grade===order[Math.max(0,gi-d)])}
+  if(!sub.length)sub=pl;got.push(sub[Math.floor(rnd()*sub.length)])}
+ got.forEach(c=>addCard(S,c.id));save();$('#coins').textContent=coinTxt();const sorted=got.slice().sort((a,b)=>gRank(b)-gRank(a)||b.ovr-a.ovr);
+ if(got.some(c=>c.grade==='L')){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+ openModal(`<h2 style="text-align:center">${p.em} ${p.name}${cnt>1?' ×'+cnt:''}</h2><div class="grid">${sorted.map(c=>`<div class="gl-${c.grade}" onclick="cardDetail('${c.id}')">${cardHTML(c,0,{size:'fill'})}</div>`).join('')}</div>
+ <div class="row" style="justify-content:center;margin-top:12px;gap:6px"><button class="btn" ${S.coins<SHOT_COST*cnt?'disabled':''} onclick="closeModal();openShotPack('${k}',${cnt})">한 번 더 (🪙 ${fmt(SHOT_COST*cnt)})</button><button class="btn sec" onclick="closeModal();render()">닫기</button></div>`)}
 /* ---------- 선수 영입 (이적 시장, 매일 갱신) ---------- */
 const MKT_PRICE={N:2500,R:6000,E:22000,L:100000};
 const mktPrice=c=>Math.round((isTop(c)?150000:(MKT_PRICE[c.grade]||200000))*ovrFac(c,.6,2.5)/100)*100;
@@ -1966,7 +1987,7 @@ function vShop(){$('#view').innerHTML=exchangePanel()+mktPanel()+premPanel()+tra
  <div class="odds">레전드 ${p.odds.L}% · 에픽 ${p.odds.E}% · 레어 ${p.odds.R}% · 노멀 ${p.odds.N}%<br>레전드 중 '종결'(포지션별 2장, 총 10장)은 다른 레전드보다 약 2.5배 희귀</div>
  <div class="mut" style="font-size:12px;margin-bottom:8px">${p.pityL?`🎯 레전드 확정까지 <b style="color:var(--acc2)">${p.pityL-((S.pity&&S.pity.L)||0)}회</b>`:`🎯 에픽 이상 확정까지 <b style="color:var(--acc2)">${PITY_E-((S.pity&&S.pity.E)||0)}회</b>`}</div>
  ${p.id==='p2'&&S.freePack?`<div class="row" style="justify-content:center;gap:6px"><button class="btn" onclick="openPack('p2',true)">🎉 무료 개봉 (${S.freePack})</button>${S.freePack>1?`<button class="btn sec" onclick="openPack('p2',true,null,${S.freePack})">🎉 무료 ${S.freePack}개 한번에</button>`:''}</div>`:`<div class="row" style="justify-content:center;gap:6px"><button class="btn" ${S.coins<p.cost?'disabled':''} onclick="openPack('${p.id}')">🪙 ${fmt(p.cost)}</button><button class="btn sec" ${S.coins<p.cost*10?'disabled':''} onclick="openPack('${p.id}',false,null,10)">×10 한번에 (🪙 ${fmt(p.cost*10)})</button></div>`}</div>`).join('')}</div></div>
- ${awardPanel()}${natPanel()}${olyPanel()}${specialPanel()}${iconPanel()}
+ ${shotPanel()}${awardPanel()}${natPanel()}${olyPanel()}${specialPanel()}${iconPanel()}
  <div class="panel" style="margin-top:16px"><h3>🔮 카드 합성</h3><p class="mut" style="font-size:13px;margin-top:0">라인업에 없고 강화하지 않은(+0) 카드만 재료로 쓰여요. OVR이 낮은 카드부터 사용됩니다.</p>
  <div class="row">${SYN.map((r,i)=>{const n=synMats(r).length;return `<button class="btn ${n>=r.n?'':'sec'}" ${n>=r.n?'':'disabled'} onclick="synthUI(${i})">${r.label} (${Math.min(n,r.n)}/${r.n})</button>`}).join('')}</div></div>
  <div class="panel" style="margin-top:16px"><h3>등급 기준</h3><div class="mut" style="font-size:13px">레전드 OVR ${GRADES.L.min}+ · 에픽 ${GRADES.E.min}~${GRADES.L.min-1} · 레어 ${GRADES.R.min}~${GRADES.E.min-1} · 노멀 ~${GRADES.R.min-1} &nbsp;|&nbsp; 전체 카드 ${CARD_LIST.length}종</div></div>`}
