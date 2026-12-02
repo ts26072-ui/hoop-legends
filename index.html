@@ -262,7 +262,7 @@ body.in-arcade .sb{margin-top:8px}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.02.4'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.02.5'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -891,6 +891,8 @@ const ALLSYN=new Set(['MVP','FMVP','DPOY','ICON']); // 팀 상관없이 시너�
  ✍️ SIG: 선수별 시그니처 순간 — 전 능력치 +3 + 그 장면에 맞는 능력치 대폭↑ (예: 트리플더블 = 패스·리바운드)
  둘 다 원래 팀 기준 시너지 + 우리 팀 선수면 🌟 레전드 보너스 */
 const DEEP_IDS=new Set('curry15,curry16,curry21,lillard20,lillard24,dame21,trae22,trae24,hali24,hali25,harden19,harden20,luka24,arenas06,kemba18,jmurray23,lamelo22,dlo19,poole22'.split(','));
+const CLUTCH_IDS=new Set('jordan87,jordan88,jordan91,jordan92,jordan93,jordan96,jordan98,kobe01,kobe03,kobe06,kobe08,kobe09,kobe10,west70,bird84,bird85,bird86,bird87,reggie94,reggie98,horry03,fisher09,lillard20,lillard24,dame20,dame21,kawhi19,irving16,dirk07,dirk11,ray13,rallen06,stockton97,isiah88,isiah89,isiah90,pierce08,derozan22,brunson24,brunson25,jmurray23,tmac03,tmac05,cassell95,cassell04,butler20,butler23,luka24,mitchell21,booker21,kemba16,kemba18,kemba19,iverson01,wade06,lebron16,curry16,durant17'.split(','));
+const isClutch=c=>!!c&&CLUTCH_IDS.has(c.base||c.id);
 const isDeep=c=>!!c&&DEEP_IDS.has(c.base||c.id);
 const SCR_IDS='robinson94,lebron08,archibald73,wilkins86,mcadoo75,arenas07,jordan87,jordan88,jordan91,jordan93,jordan96,jordan98,iverson01,iverson05,kobe06,tmac03,durant12,durant14,harden18,harden19,curry16,curry21,russ17,embiid23,wilt62,gervin78,maravich77,dantley84,king85,shaq00,shaq95,melo13,wade09,luka24,sga25,kareem72';
 const SIG_LIST=['russ17:트리플더블 시즌:pa+10,reb+10','oscar71:트리플더블의 원조:pa+10,reb+8','jokic24:트리플더블 머신:pa+10,reb+8','luka24:루카 매직:pa+8,thr+8','magic87:쇼타임:pa+12,iq+6',
@@ -1309,6 +1311,7 @@ class Game{
   this.fast=null;this.dmod=null;this.over=false;this.qs=[[],[]];this.clutchN=0;
   this.chanceAt=[0,8+Math.floor(rnd()*30),8+Math.floor(rnd()*30),8+Math.floor(rnd()*30)];
   [0,1].forEach(s=>{if(!this.t[s].user)this.aiTac(s)})}
+ get clT(){return this.q>=4&&this.clock<=120&&Math.abs(this.score[0]-this.score[1])<=6}
  get nQ(){return this.q>4?12:this.PPQ}
  get clock(){const per=this.q>4?300:720;return Math.max(0,Math.round(per*(1-this.qp/this.nQ)))}
  qLabel(){return this.q<=4?`${this.q}Q`:`OT${this.q-4}`}
@@ -1359,7 +1362,7 @@ class Game{
   if(forced){if(forced.h!=null)ev.h=forced.h;si=forced.slot;type=forced.type;bonus=forced.bonus||0;scrP=forced.scr>=0?forced.scr:null;passP=forced.ast>=0?forced.ast:null;if(forced.text)ev.lines.push(forced.text)}
   else{/* 슛 분배: 팀 안에서 상대적으로 잘하는 선수가 더 쏘고(에이스 ×1.6, 2옵션 ×1.25), 한 명이 팀 야투의 30%를 넘기면 크게 줄임 */const bst=p=>Math.max(R(p,'mid'),R(p,'thr'),(R(p,'lay')+R(p,'dnk'))/2);const mxB=Math.max(...oc.map(bst)),mxO=Math.max(...oc.map(p=>p.ovr));const ordr=oc.map((p,i)=>i).sort((x,y)=>oc[y].ovr-oc[x].ovr);const tf=oc.reduce((t,p)=>t+p.box.fga,0)+4;
    const w=oc.map((p,i)=>{let v=Math.pow(bst(p)/mxB,3)*Math.pow(p.ovr/mxO,4)*(i===ordr[0]?1.6:i===ordr[1]?1.25:1)/(1+p.box.fga*.08);if(p.box.fga/tf>.28)v*=.15;const gap=(p.spd||65)-(dc[i]&&dc[i].spd||65);if(gap>8)v*=1+(gap-8)*.025;
-    if(tO==='iso'&&i===star)v*=1.8;if(tO==='post'&&i>=3)v*=2.2;if(tO==='three')v*=Math.pow(R(p,'thr')/85,4);if(tO==='run')v*=Math.pow((R(p,'dr')+R(p,'dnk'))/170,3);
+    if(tO==='iso'&&i===star)v*=1.8;if(isClutch(p.c)&&this.clT)v*=1.7;if(tO==='post'&&i>=3)v*=2.2;if(tO==='three')v*=Math.pow(R(p,'thr')/85,4);if(tO==='run')v*=Math.pow((R(p,'dr')+R(p,'dnk'))/170,3);
     if(tO==='pnr'&&i===ev.h)v*=1.6;if(dm&&dm.type==='double'&&i===dm.star)v*=.4;return v});
    si=pickIdx(w);type=this.chooseType(oc[si],tO,tD,dm);
    if(rnd()<(tO==='iso'?.35:.62))passP=pickIdx(oc.map((p,i)=>i===si?0:Math.pow(R(p,'pa')/100,5)));
@@ -1368,6 +1371,7 @@ class Game{
   const is3=type==='three',rim=type==='lay'||type==='dunk';
   let p=this.prob(sh,type,dc[si],dc,passP!=null?oc[passP]:null,scrP!=null?oc[scrP]:null)+this.tb(s)+bonus;
   if(tD==='zone'&&rim)p-=.03;
+  const clu=isClutch(sh.c)&&this.clT;if(clu)p+=.05;
   if(dm){if(dm.type==='gamble')p+=.06;if(dm.type==='double')p+=si===dm.star?-.12:.03;if(dm.type==='rim')p+=rim?-.06:is3?.03:0;if(dm.type==='perim')p+=is3?-.07:rim?.03:0}
   const og=sh.ovr-avg(oc.filter(x=>x!==sh).map(x=>x.ovr));if(og>10)p-=Math.min(.1,(og-10)*.0035); // 원맨팀 에이스는 집중 견제
   p=clamp(p,.08,{three:.58,mid:.62,lay:.76,dunk:.88}[type]||.88);
@@ -1378,7 +1382,7 @@ class Game{
   const fouled=rnd()<(rim?.13:is3?.015:.03),made=rnd()<p,pts=is3?3:2;
   if(made){sh.box.fgm++;if(is3)sh.box.tpm++;this.add(s,sh,pts,ev);ev.made=true;let ast='';
    if(passP!=null&&rnd()<.85){oc[passP].box.ast++;ast=` (AST ${oc[passP].name})`}else ev.pass=null;
-   ev.lines.push(madeText(sh,type)+ast);
+   ev.lines.push((clu?'🔥 클러치! ':'')+madeText(sh,type)+ast);
    if(fouled){const ok=rnd()<ftPct(sh);sh.box.fta++;if(ok){sh.box.ftm++;this.add(s,sh,1,ev)}ev.lines.push(`앤드원! 보너스 자유투 ${ok?'성공 ✅':'실패'}`)}}
   else if(fouled){sh.box.fga--;if(is3)sh.box.tpa--;const n=is3?3:2;let m=0;for(let k=0;k<n;k++){sh.box.fta++;if(rnd()<ftPct(sh)){m++;sh.box.ftm++}}
    if(m)this.add(s,sh,m,ev);ev.ft=true;ev.lines.push(`${sh.name} 슈팅 파울 획득 → 자유투 ${n}개 중 ${m}개 성공`)}
@@ -1895,11 +1899,12 @@ const PITY_E=10;
 const SHOT_PACKS=[{k:'dnk',name:'덩커 팩',em:'💥',c:'#ff5a3d,#8f1b1b',desc:'덩크 95+ 하이플라이어',pool:c=>c.st[KI.dnk]>=95},
  {k:'mid',name:'미들 장인 팩',em:'🎯',c:'#3ddc84,#0f5a3a',desc:'미들점퍼 95+ 장인',pool:c=>c.st[KI.mid]>=95},
  {k:'thr',name:'From Downtown 팩',em:'🏙️',c:'#4ea8ff,#1b2d8f',desc:'3점슛 95+ 슈터',pool:c=>c.st[KI.thr]>=95&&!isDeep(c)},
- {k:'deep',name:'From Village 팩',em:'🌌',c:'#b36bff,#1b1f4a',desc:'로고샷 딥쓰리 슈터',pool:c=>isDeep(c)}];
+ {k:'deep',name:'From Village 팩',em:'🌌',c:'#b36bff,#1b1f4a',desc:'로고샷 딥쓰리 슈터',pool:c=>isDeep(c)},
+ {k:'clutch',name:'클러치 플레이어 팩',em:'🔥',c:'#ffc83d,#b3261e',desc:'4쿼터 접전의 해결사 · 경기 막판 슛 성공률 UP',pool:c=>isClutch(c)}];
 const SHOT_COST=9000,SHOT_N=2,SHOT_ODDS={L:6,E:16,R:38,N:40};
 const shotOdds=pl=>{const o={};let t=0;['L','E','R','N'].forEach(g=>{o[g]=pl.some(c=>c.grade===g)?SHOT_ODDS[g]:0;t+=o[g]});['L','E','R','N'].forEach(g=>o[g]=Math.round(o[g]/t*1000)/10);return o};
 const shotPool=k=>CARD_LIST.filter(c=>!c.award&&!isTop(c)&&SHOT_PACKS.find(x=>x.k===k).pool(c));
-function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 슈팅 스페셜 팩 <span class="mut" style="font-size:13px">슈팅 레인지별 장인만 나와요 · 팩당 ${SHOT_N}장</span></h2><div class="packs">${SHOT_PACKS.map(p=>{const pl=shotPool(p.k);return `<div class="pack panel">
+function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 스페셜 팩 <span class="mut" style="font-size:13px">슈팅 레인지별 장인 · 클러치 해결사만 나와요 · 팩당 ${SHOT_N}장</span></h2><div class="packs">${SHOT_PACKS.map(p=>{const pl=shotPool(p.k);return `<div class="pack panel">
  <div class="art" style="background:linear-gradient(135deg,${p.c})">${p.em}</div><h3>${p.name}</h3><div class="mut" style="font-size:13px">${p.desc} · ${pl.length}명</div>
  <div class="odds">${(()=>{const o=shotOdds(pl);return `레전드 ${o.L}% · 에픽 ${o.E}% · 레어 ${o.R}% · 노멀 ${o.N}%`})()}<br><span style="cursor:pointer;text-decoration:underline" onclick="shotList('${p.k}')">포함 선수 보기</span></div>
  <div class="row" style="justify-content:center;gap:6px"><button class="btn" ${S.coins<SHOT_COST?'disabled':''} onclick="openShotPack('${p.k}')">🪙 ${fmt(SHOT_COST)}</button><button class="btn sec" ${S.coins<SHOT_COST*10?'disabled':''} onclick="openShotPack('${p.k}',10)">×10 (🪙 ${fmt(SHOT_COST*10)})</button></div></div>`}).join('')}</div></div>`}
