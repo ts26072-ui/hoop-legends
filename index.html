@@ -197,6 +197,12 @@ kbd{font-size:10px;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px;f
 .g-A.aw-HOF{box-shadow:0 0 18px rgba(233,197,138,.6),0 6px 16px rgba(0,0,0,.45)}
 .g-A.aw-RET .bgc{background:linear-gradient(160deg,#0b1020,#24304f 40%,#c9d3ea 60%,#24304f 80%,#0b1020)}
 .g-A.aw-RET{box-shadow:0 0 18px rgba(200,215,255,.55),0 6px 16px rgba(0,0,0,.45)}
+.g-A.aw-DNK .bgc{background:linear-gradient(135deg,#2a0800,#ff5a3d 45%,#ffb36b 60%,#2a0800)}.g-A.aw-DNK{box-shadow:0 0 18px rgba(255,90,60,.6),0 6px 16px rgba(0,0,0,.45)}
+.g-A.aw-MIDR .bgc{background:linear-gradient(135deg,#03200f,#1fae5e 45%,#9cffc8 60%,#03200f)}.g-A.aw-MIDR{box-shadow:0 0 18px rgba(60,220,130,.55),0 6px 16px rgba(0,0,0,.45)}
+.g-A.aw-DT .bgc{background:linear-gradient(135deg,#020b2a,#2f6bff 45%,#9cc8ff 60%,#020b2a)}.g-A.aw-DT{box-shadow:0 0 18px rgba(80,150,255,.6),0 6px 16px rgba(0,0,0,.45)}
+.g-A.aw-VIL .bgc{background:linear-gradient(135deg,#0a0420,#6a3dff 40%,#d29bff 58%,#1b1f4a 80%,#0a0420);background-size:240% 240%;animation:holo 5s linear infinite}.g-A.aw-VIL{box-shadow:0 0 18px rgba(170,110,255,.6),0 6px 16px rgba(0,0,0,.45)}
+.g-A.aw-CLU .bgc{background:linear-gradient(135deg,#2a1200,#ff8a00 40%,#ffe066 58%,#b3261e 80%,#2a1200);background-size:240% 240%;animation:holo 4s linear infinite}.g-A.aw-CLU{box-shadow:0 0 20px rgba(255,170,40,.65),0 6px 16px rgba(0,0,0,.45)}
+.g-A.aw-DEFS .bgc{background:linear-gradient(135deg,#00141f,#0b6f8a 45%,#bff6ff 60%,#00141f)}.g-A.aw-DEFS{box-shadow:0 0 18px rgba(120,230,255,.55),0 6px 16px rgba(0,0,0,.45)}
 .g-A.aw-SCR .bgc{background:linear-gradient(135deg,#2a0505,#c0392b 40%,#ff9a3c 65%,#2a0505)}
 .g-A.aw-SCR{box-shadow:0 0 18px rgba(255,120,60,.6),0 6px 16px rgba(0,0,0,.45)}
 .g-A.aw-SIG .bgc{background:linear-gradient(135deg,#06201a,#0f8a6a 40%,#7fffd4 60%,#0f8a6a 80%,#06201a);background-size:240% 240%;animation:holo 4s linear infinite}
@@ -262,7 +268,7 @@ body.in-arcade .sb{margin-top:8px}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.02.6'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.02.7'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -915,7 +921,18 @@ SCR_IDS.split(',').forEach(bid=>{const b=CARDS[bid];if(!b||CARDS[bid+'_SCR'])ret
  const c={...b,id:bid+'_SCR',base:bid,award:'SCR',top:false,st,natLab:"🎯 득점왕 '"+String(b.yr).slice(2)};c.ovr=calcOvr(c.st,c.pos);c.grade='A';CARDS[c.id]=c;CARD_LIST.push(c)});
 SIG_LIST.forEach(e=>{const [bid,lab,bs]=e.split(':');const b=CARDS[bid];if(!b||CARDS[bid+'_SIG'])return;const add={};bs.split(',').forEach(x=>{const [k,v]=x.split('+');add[k]=+v});
  const st=b.st.map((v,i)=>v+3+(add[SK[i]]||0));const c={...b,id:bid+'_SIG',base:bid,award:'SIG',top:false,st,natLab:'✍️ '+lab,sig:lab};c.ovr=calcOvr(c.st,c.pos);c.grade='A';CARDS[c.id]=c;CARD_LIST.push(c)});
-const SPECIAL_K=['ICON','NAT','OLY','DEC','HOF','RET','SCR','SIG','LIVE'];
+const SP6=[
+ {k:'DNK',n:'덩커',lab:'💥 덩커',em:'💥',b:1,add:{dnk:8,lay:4},pool:()=>topBy('dnk',30),desc:'덩크 최상위 하이플라이어 시즌 (전 능력치 +1 · 덩크 +8 · 레이업 +4)'},
+ {k:'MIDR',n:'미들 장인',lab:'🎯 미들 장인',em:'🎯',b:1,add:{mid:8,iq:3},pool:()=>topBy('mid',30),desc:'미드레인지 장인 시즌 (전 능력치 +1 · 미들 +8 · 작전수행 +3)'},
+ {k:'DT',n:'From Downtown',lab:'🏙️ From Downtown',em:'🏙️',add:{thr:10,mid:3},pool:()=>topBy('thr',30,c=>!isDeep(c)),desc:'정통 3점 슈터 시즌 (전 능력치 +3 · 3점 +10 · 미들 +3)'},
+ {k:'VIL',n:'From Village',lab:'🌌 From Village',em:'🌌',add:{thr:10,dr:4},pool:()=>CARD_LIST.filter(c=>!c.award&&isDeep(c)),desc:'로고샷 딥쓰리 슈터 시즌 (전 능력치 +3 · 3점 +10 · 드리블 +4) · 경기에서 외곽 견제를 덜 받고 3점을 더 자주 쏴요'},
+ {k:'CLU',n:'클러치',lab:'🔥 클러치',em:'🔥',add:{mid:6,thr:6,iq:8},pool:()=>CARD_LIST.filter(c=>!c.award&&CLUTCH_S[c.id]),m:CLUTCH_S,desc:'전설의 클러치 시즌 (전 능력치 +3 · 미들·3점 +6 · 작전수행 +8) · 4쿼터 2분 이하 6점 차 이내면 슛 성공률 +5%p'},
+ {k:'DEFS',n:'수비 장인',lab:'🛡️ 수비 장인',em:'🛡️',add:{per:8,stl:6,blk:6,tmd:8},pool:()=>CARD_LIST.filter(c=>!c.award&&DEF_S[c.id]),m:DEF_S,desc:'전설의 수비 시즌 (전 능력치 +3 · 외곽수비·팀수비 +8 · 스틸·블록 +6) · 막는 상대의 슛 성공률 -3%p'}];
+function topBy(k,n,f){return CARD_LIST.filter(c=>!c.award&&(!f||f(c))).sort((a,b)=>b.st[KI[k]]-a.st[KI[k]]||b.ovr-a.ovr).slice(0,n)}
+SP6.forEach(o=>{AWARDS[o.k]={n:o.n,lab:o.lab,w:0,ids:'',boost:st=>st};o.pool().forEach(b=>{const id=b.id+'_'+o.k;if(CARDS[id])return;
+ const st=b.st.map((v,i)=>v+(o.b!=null?o.b:3)+(o.add[SK[i]]||0));const y="'"+String(b.yr).slice(2);
+ const c={...b,id,base:b.id,award:o.k,top:false,st,natLab:o.em+' '+(o.m?y+' '+o.m[b.id]:o.n+' '+y)};c.ovr=calcOvr(c.st,c.pos);c.grade='A';CARDS[id]=c;CARD_LIST.push(c)})});
+const SPECIAL_K=['ICON','NAT','OLY','DEC','HOF','RET','SCR','SIG','LIVE',...SP6.map(o=>o.k)];
 /* ---------- 📡 라이브 카드: 2023 이후 선수 · 기본 +4, 이번 시즌 리그 EFF 순위에 따라 보정이 계속 변함 ---------- */
 AWARDS.LIVE={n:'라이브',lab:'📡 라이브',w:0,ids:'',boost:st=>st};
 CARD_LIST.filter(c=>!c.award&&c.yr>=2023).forEach(b=>{const id=b.id+'_LIVE';if(CARDS[id])return;const c={...b,id,base:b.id,award:'LIVE',top:false,st:b.st.map(v=>v+4),natLab:'📡 라이브'};c.ovr=calcOvr(c.st,c.pos);c.grade='A';CARDS[id]=c;CARD_LIST.push(c)});
@@ -1903,29 +1920,6 @@ const PACKS=[
  {id:'p3',name:'레전드 카드팩',em:'👑',cost:24000,n:1,odds:{L:10,E:90,R:0,N:0},desc:'에픽 이상 1장 확정 · 12회째 레전드 확정',pityL:12},
  {id:'p4',name:'구단 확정팩',em:'🏟️',cost:6000,n:3,odds:{L:2,E:14,R:40,N:44},guar:'R',team:true,desc:'고른 구단 카드 3장 · 레어 이상 1장 확정'}];
 const PITY_E=10;
-const SHOT_PACKS=[{k:'dnk',name:'덩커 팩',em:'💥',c:'#ff5a3d,#8f1b1b',desc:'덩크 95+ 하이플라이어',pool:c=>c.st[KI.dnk]>=95},
- {k:'mid',name:'미들 장인 팩',em:'🎯',c:'#3ddc84,#0f5a3a',desc:'미들점퍼 95+ 장인',pool:c=>c.st[KI.mid]>=95},
- {k:'thr',name:'From Downtown 팩',em:'🏙️',c:'#4ea8ff,#1b2d8f',desc:'3점슛 95+ 슈터',pool:c=>c.st[KI.thr]>=95&&!isDeep(c)},
- {k:'deep',name:'From Village 팩',em:'🌌',c:'#b36bff,#1b1f4a',desc:'로고샷 딥쓰리 슈터',pool:c=>isDeep(c)},
- {k:'clutch',name:'클러치 플레이어 팩',em:'🔥',c:'#ffc83d,#b3261e',desc:'전설의 클러치 시즌 · 경기 막판 슛 성공률 UP',pool:c=>isClutch(c),lab:CLUTCH_S},
- {k:'def',name:'수비 장인 팩',em:'🛡️',c:'#7ff0ff,#031a33',desc:'전설의 수비 시즌 · 매치업 상대 슛 성공률 DOWN',pool:c=>isDefS(c),lab:DEF_S}];
-const SHOT_COST=9000,SHOT_N=2,SHOT_ODDS={L:6,E:16,R:38,N:40};
-const shotOdds=pl=>{const o={};let t=0;['L','E','R','N'].forEach(g=>{o[g]=pl.some(c=>c.grade===g)?SHOT_ODDS[g]:0;t+=o[g]});['L','E','R','N'].forEach(g=>o[g]=Math.round(o[g]/t*1000)/10);return o};
-const shotPool=k=>{const P=SHOT_PACKS.find(x=>x.k===k);return CARD_LIST.filter(c=>!c.award&&(P.lab||!isTop(c))&&P.pool(c))};
-function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 스페셜 팩 <span class="mut" style="font-size:13px">슈팅 레인지별 장인 · 클러치 · 수비 장인 시즌만 나와요 · 팩당 ${SHOT_N}장</span></h2><div class="packs">${SHOT_PACKS.map(p=>{const pl=shotPool(p.k);return `<div class="pack panel">
- <div class="art" style="background:linear-gradient(135deg,${p.c})">${p.em}</div><h3>${p.name}</h3><div class="mut" style="font-size:13px">${p.desc} · ${pl.length}명</div>
- <div class="odds">${(()=>{const o=shotOdds(pl);return `레전드 ${o.L}% · 에픽 ${o.E}% · 레어 ${o.R}% · 노멀 ${o.N}%`})()}<br><span style="cursor:pointer;text-decoration:underline" onclick="shotList('${p.k}')">포함 선수 보기</span></div>
- <div class="row" style="justify-content:center;gap:6px"><button class="btn" ${S.coins<SHOT_COST?'disabled':''} onclick="openShotPack('${p.k}')">🪙 ${fmt(SHOT_COST)}</button><button class="btn sec" ${S.coins<SHOT_COST*10?'disabled':''} onclick="openShotPack('${p.k}',10)">×10 (🪙 ${fmt(SHOT_COST*10)})</button></div></div>`}).join('')}</div></div>`}
-function shotList(k){const p=SHOT_PACKS.find(x=>x.k===k),pl=shotPool(k).sort((a,b)=>b.ovr-a.ovr),own=ownedSet();
- openModal(`<h2>${p.em} ${p.name} 포함 선수 (${pl.length})</h2><div class="grid">${pl.map(c=>`<div onclick="cardDetail('${c.id}')" style="display:flex;flex-direction:column;gap:4px;${own.has(c.id)?'':'opacity:.55'}">${cardHTML(c,0,{size:'fill'})}${p.lab?`<div class="mut" style="font-size:11px;text-align:center">'${String(c.yr).slice(2)} ${p.lab[c.id]}</div>`:''}</div>`).join('')}</div>`)}
-function openShotPack(k,cnt=1){const p=SHOT_PACKS.find(x=>x.k===k),pl=shotPool(k);if(!pl.length)return;if(S.coins<SHOT_COST*cnt){toast('코인 부족');return}S.coins-=SHOT_COST*cnt;
- const od=shotOdds(pl),got=[];for(let i=0;i<cnt*SHOT_N;i++){const g=drawGrade(od);const order=['L','E','R','N'];let gi=order.indexOf(g),sub=[];
-  for(let d=0;d<4&&!sub.length;d++){sub=pl.filter(c=>c.grade===order[Math.min(3,gi+d)]);if(!sub.length)sub=pl.filter(c=>c.grade===order[Math.max(0,gi-d)])}
-  if(!sub.length)sub=pl;got.push(sub[pickIdx(sub.map(c=>isTop(c)?.4:1))])}
- got.forEach(c=>addCard(S,c.id));save();$('#coins').textContent=coinTxt();const sorted=got.slice().sort((a,b)=>gRank(b)-gRank(a)||b.ovr-a.ovr);
- if(got.some(c=>c.grade==='L')){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
- openModal(`<h2 style="text-align:center">${p.em} ${p.name}${cnt>1?' ×'+cnt:''}</h2><div class="grid">${sorted.map(c=>`<div class="gl-${c.grade}" onclick="cardDetail('${c.id}')">${cardHTML(c,0,{size:'fill'})}</div>`).join('')}</div>
- <div class="row" style="justify-content:center;margin-top:12px;gap:6px"><button class="btn" ${S.coins<SHOT_COST*cnt?'disabled':''} onclick="closeModal();openShotPack('${k}',${cnt})">한 번 더 (🪙 ${fmt(SHOT_COST*cnt)})</button><button class="btn sec" onclick="closeModal();render()">닫기</button></div>`)}
 /* ---------- 선수 영입 (이적 시장, 매일 갱신) ---------- */
 const MKT_PRICE={N:2500,R:6000,E:22000,L:100000};
 const mktPrice=c=>Math.round((isTop(c)?150000:(MKT_PRICE[c.grade]||200000))*ovrFac(c,.6,2.5)/100)*100;
@@ -2075,7 +2069,7 @@ const SPC={DEC:{t:'📜 올디케이드 팩',em:'📜',cost:600,pick:1100,by:'de
  RET:{t:'🎽 영구결번 팩',em:'🎽',cost:700,pick:1300,by:'tm',desc:'구단이 등번호를 영구결번한 레전드 (전 능력치 +7). <b>우리 팀 영구결번이면 🌟 +7</b> (NBA 레전드급), 다른 팀이면 일반 시너지만'}};
 function specialPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏛️ 레전드 컬렉션 <span class="mut" style="font-size:13px">올디케이드 · 명예의 전당 · 득점왕 · 시그니처 · 영구결번</span></h2>
  <p class="mut" style="font-size:12.5px;margin-top:0">셋 다 로스터 제한은 없고, 팀 상관없이 시너지를 전부 받지는 않아요 (그건 MVP·파이널 MVP·DPOY·NBA 레전드만). 보유 🏅 ${S.ap||0}</p>
- ${Object.entries(SPC).map(([k,o])=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${o.t}</b><span class="mut" style="font-size:12px">${CARD_LIST.filter(c=>c.award===k).length}장</span></div>
+ ${Object.entries(SPC).filter(([k,o])=>!o.sp).map(([k,o])=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${o.t}</b><span class="mut" style="font-size:12px">${CARD_LIST.filter(c=>c.award===k).length}장</span></div>
   <div class="mut" style="font-size:12.5px;margin:4px 0 8px">${o.desc}</div>
   <div class="row"><button class="btn sm" ${(S.ap||0)<o.cost?'disabled':''} onclick="openSpecial('${k}')">${o.em} 랜덤 (🏅 ${o.cost})</button>${bulkBtn(k,o.cost)}<button class="btn sec sm" ${(S.ap||0)<o.pick?'disabled':''} onclick="specialPick('${k}')">🎯 ${o.by==='dec'?'시대':'구단'} 골라서 (🏅 ${o.pick})</button></div></div>`).join('')}</div>`}
 function specialPick(k){const o=SPC[k];const keys=o.by==='dec'?Object.keys(DECS):[S.myCode,...Object.keys(TEAMS).filter(t=>t!==S.myCode)];
@@ -2085,12 +2079,20 @@ function openSpecial(k,x){const o=SPC[k],cost=x?o.pick:o.cost;if((S.ap||0)<cost)
  const c=pick(CARD_LIST.filter(y=>y.award===k&&(!x||(o.by==='dec'?y.nat===x:y.tm===x))));addCard(S,c.id);save();$('#coins').textContent=coinTxt();
  openModal(`<h2 style="text-align:center">${o.t}</h2><div class="reveal"><div class="flip gl-L" data-g="L" onclick="flipC(this)"><div class="face back">${o.em}</div><div class="face front">${cardHTML(c,0,{size:'fill'})}</div></div></div>
  <p style="text-align:center"><b>${c.name}</b> · ${c.natLab} · ${TEAMS[c.tm][0]} · OVR ${c.ovr}</p><div class="row" style="justify-content:center"><button class="btn" onclick="closeModal();render()">확인</button></div>`,{lock:true});setTimeout(()=>{const f=document.querySelector('.flip');if(f)flipC(f)},450)}
+SP6.forEach(o=>SPC[o.k]={t:o.em+' '+o.n+' 팩',em:o.em,cost:600,pick:1100,by:'tm',desc:o.desc,sp:1});
+function shotPanel(){return `<div class="panel" style="margin-top:16px"><h2>🏀 스페셜리스트 팩 <span class="mut" style="font-size:13px">MVP처럼 특수 카드 · 덩커 · 미들 장인 · From Downtown · From Village · 클러치 · 수비 장인</span></h2>
+ <p class="mut" style="font-size:12.5px;margin-top:0">일반 팩·영입으로는 못 얻어요. 로스터 제한 없음 · 원래 팀 기준 시너지. 보유 🏅 ${S.ap||0}</p>
+ ${SP6.map(x=>{const k=x.k,o=SPC[k];return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${o.t}</b><span class="mut" style="font-size:12px;cursor:pointer;text-decoration:underline" onclick="shotList('${k}')">${CARD_LIST.filter(c=>c.award===k).length}장 보기</span></div>
+  <div class="mut" style="font-size:12.5px;margin:4px 0 8px">${o.desc}</div>
+  <div class="row"><button class="btn sm" ${(S.ap||0)<o.cost?'disabled':''} onclick="openSpecial('${k}')">${o.em} 랜덤 (🏅 ${o.cost})</button>${bulkBtn(k,o.cost)}<button class="btn sec sm" ${(S.ap||0)<o.pick?'disabled':''} onclick="specialPick('${k}')">🎯 구단 골라서 (🏅 ${o.pick})</button></div></div>`}).join('')}</div>`}
+function shotList(k){const o=SPC[k],pl=CARD_LIST.filter(c=>c.award===k).sort((a,b)=>b.ovr-a.ovr),own=ownedSet();
+ openModal(`<h2>${o.t} 카드 (${pl.length})</h2><div class="grid">${pl.map(c=>`<div onclick="cardDetail('${c.id}')" style="${own.has(c.id)?'':'opacity:.55'}">${cardHTML(c,0,{size:'fill'})}</div>`).join('')}</div>`)}
 function bulkPack(kind,cnt=10,free=false){const C={AW:{cost:AWARD_COST,t:'🏆 어워드 팩',d:()=>{const ks=Object.keys(AWARDS);const k=ks[pickIdx(ks.map(x=>AWARDS[x].w))];return pick(CARD_LIST.filter(x=>x.award===k))}},
  NAT:{cost:NAT_COST,t:'🌏 국가대표 팩',d:()=>pick(CARD_LIST.filter(x=>x.award==='NAT'))},
  OLY:{cost:OLY_COST,t:'🥇 올림픽 팩',d:()=>pick(CARD_LIST.filter(x=>x.award==='OLY'))},
  SCR:{cost:SPC.SCR.cost,t:SPC.SCR.t,d:()=>pick(CARD_LIST.filter(x=>x.award==='SCR'))},SIG:{cost:SPC.SIG.cost,t:SPC.SIG.t,d:()=>pick(CARD_LIST.filter(x=>x.award==='SIG'))},LIVE:{cost:SPC.LIVE.cost,t:SPC.LIVE.t,d:()=>pick(CARD_LIST.filter(x=>x.award==='LIVE'))},
  DEC:{cost:SPC.DEC.cost,t:SPC.DEC.t,d:()=>pick(CARD_LIST.filter(x=>x.award==='DEC'))},HOF:{cost:SPC.HOF.cost,t:SPC.HOF.t,d:()=>pick(CARD_LIST.filter(x=>x.award==='HOF'))},RET:{cost:SPC.RET.cost,t:SPC.RET.t,d:()=>pick(CARD_LIST.filter(x=>x.award==='RET'))},
- ICON:{cost:ICON_COST,t:'🌟 NBA 레전드 팩',d:()=>pick(CARD_LIST.filter(x=>x.award==='ICON'))}}[kind];
+ ICON:{cost:ICON_COST,t:'🌟 NBA 레전드 팩',d:()=>pick(CARD_LIST.filter(x=>x.award==='ICON'))}}[kind]||{cost:SPC[kind].cost,t:SPC[kind].t,d:()=>pick(CARD_LIST.filter(x=>x.award===kind))};
  const FK={AW:'freeAward',ICON:'freeIcon'}[kind];if(free){cnt=FK?S[FK]||0:0;if(!cnt)return}
  else if((S.ap||0)<C.cost*cnt){toast(`🏅 어워드 포인트가 부족해요 (${C.cost*cnt} 필요)`);return}
  askConfirm(free?`무료 ${C.t} ${cnt}개를 한번에 열까요?`:`${C.t} ${cnt}개를 🏅 ${fmt(C.cost*cnt)}로 한번에 열까요?`,()=>{if(free)S[FK]=0;else S.ap-=C.cost*cnt;const got=Array.from({length:cnt},C.d);got.forEach(c=>addCard(S,c.id));save();$('#coins').textContent=coinTxt();
