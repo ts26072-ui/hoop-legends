@@ -235,6 +235,7 @@ body.in-arcade .sb{margin-top:8px}
 .pick-list button{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;text-align:left;background:#1c2650;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .pick-list button:hover{border-color:var(--acc)}
 .c-bd{position:absolute;right:.6em;bottom:4.6em;font-size:.8em;z-index:2;letter-spacing:-.1em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.c-deep{position:absolute;right:.7em;top:2.6em;background:#1b1f4a;color:#9fd8ff;font-weight:900;font-size:.8em;padding:.05em .35em;border-radius:.3em;z-index:2;border:1px solid #6fb8ff}
 .c-fa{position:absolute;left:.75em;bottom:4.6em;background:#3ddc84;color:#0b1020;font-weight:900;font-size:.85em;padding:.05em .4em;border-radius:.3em;z-index:2}
 .c-star{position:absolute;left:.85em;top:5.15em;font-size:.95em;color:#ffd84a;text-shadow:0 1px 2px #000;letter-spacing:-.05em;line-height:1}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#243058;border:1px solid var(--acc);padding:10px 18px;border-radius:12px;font-weight:700;z-index:70}
@@ -261,7 +262,7 @@ body.in-arcade .sb{margin-top:8px}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.02.2'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.02.3'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -744,7 +745,15 @@ agordon20|애런 고든즈|2020|ORL|PF|0|66,66,76,85,97,54,68,71,71,68,74,72,85
 stoudemire05|아마레 스타더마이어|2005|PHX|PF|32|72,72,82,91,99,60,74,77,80,74,80,78,99
 jrich02|제이슨 리차드|2002|GSW|SG|23|80,74,80,86,86,71,75,42,42,75,71,77,60
 zion20|자이언 윌리엄슨|2020|NOP|PF|1|72,72,82,91,99,60,74,77,80,74,80,78,99
-dawkins79|대럴 도킨스|1979|PHI|C|53|57,63,69,86,99,27,65,83,84,65,79,73,99`;
+dawkins79|대럴 도킨스|1979|PHI|C|53|57,63,69,86,99,27,65,83,84,65,79,73,99
+lillard20|데미안 릴라드 (버블)|2020|POR|PG|0|97,90,92,90,51,99,84,44,49,81,79,91,59
+arenas06|길버트 아리나스|2006|WAS|PG|0|95,88,90,88,49,99,82,42,47,79,77,89,57
+kemba18|켐바 워커|2018|CHA|PG|15|90,86,83,82,47,99,80,40,45,77,75,87,55
+harden20|제임스 하든|2020|HOU|SG|13|96,87,90,86,66,99,82,49,49,82,78,87,64
+jmurray23|자말 머레이|2023|DEN|PG|27|90,86,83,82,47,99,80,40,45,77,75,87,55
+lamelo22|라멜로 볼|2022|CHA|PG|1|94,91,82,81,46,99,79,39,44,76,74,86,54
+dlo19|디안젤로 러셀|2019|BKN|PG|1|89,85,82,81,46,99,79,39,44,76,74,86,54
+poole22|조던 풀|2022|GSW|SG|3|85,75,84,80,60,99,76,43,43,76,72,81,58`;
 // AI 팀 로스터 (PG,SG,SF,PF,C, 벤치...)  F = 무명 선수
 const AI_ROSTERS={
  CHI:'paxson91,jordan96,pippen96,rodman96,longley96,kerr96,kukoc96,grant91',
@@ -881,6 +890,8 @@ const ALLSYN=new Set(['MVP','FMVP','DPOY','ICON']); // 팀 상관없이 시너�
  🎯 SCR: 실제 득점왕 시즌 — 공격 능력치(드리블·미들·레이업·덩크·3점) +7, 작전수행 +3, 나머지 +2
  ✍️ SIG: 선수별 시그니처 순간 — 전 능력치 +3 + 그 장면에 맞는 능력치 대폭↑ (예: 트리플더블 = 패스·리바운드)
  둘 다 원래 팀 기준 시너지 + 우리 팀 선수면 🌟 레전드 보너스 */
+const DEEP_IDS=new Set('curry15,curry16,curry21,lillard20,lillard24,dame21,trae22,trae24,hali24,hali25,harden19,harden20,luka24,arenas06,kemba18,jmurray23,lamelo22,dlo19,poole22'.split(','));
+const isDeep=c=>!!c&&DEEP_IDS.has(c.base||c.id);
 const SCR_IDS='robinson94,lebron08,archibald73,wilkins86,mcadoo75,arenas07,jordan87,jordan88,jordan91,jordan93,jordan96,jordan98,iverson01,iverson05,kobe06,tmac03,durant12,durant14,harden18,harden19,curry16,curry21,russ17,embiid23,wilt62,gervin78,maravich77,dantley84,king85,shaq00,shaq95,melo13,wade09,luka24,sga25,kareem72';
 const SIG_LIST=['russ17:트리플더블 시즌:pa+10,reb+10','oscar71:트리플더블의 원조:pa+10,reb+8','jokic24:트리플더블 머신:pa+10,reb+8','luka24:루카 매직:pa+8,thr+8','magic87:쇼타임:pa+12,iq+6',
  'lebron16:더 블록:blk+12,per+6','kobe06:81점 경기:mid+10,thr+6,lay+4','wilt62:100점 경기:lay+8,dnk+8,reb+6','jordan98:더 라스트 샷:mid+12,iq+6','jordan88:자유투 라인 덩크:dnk+12,lay+6',
@@ -1184,7 +1195,7 @@ function cardHTML(c,plus=0,o={}){const t=TEAMS[c.tm]||['내 팀','#ff7a18','#fff
  <div class="c-face">${avatar(c,t[1],t[2])}</div>
  <div class="c-ovr"${(()=>{const v=ovrOf(c,plus),o=overOf(v);return o?` style="color:${o[2]};text-shadow:0 0 .25em ${o[0]>=200?'#fff':o[1]},0 .08em .15em rgba(0,0,0,.7)"`:''})()}>${ovrOf(c,plus)}</div><div class="c-pos">${c.pos}</div>
  <div class="c-yr">'${String(c.yr).slice(2)}</div><div class="c-grade"${isTop(c)?' style="background:#ff3d6e"':''}>${c.award?AWARDS[c.award].n:isTop(c)?'종결':GRADES[c.grade].n}</div>
- ${o.bd?`<div class="c-bd">${o.bd}</div>`:''}${(o.enh!=null?o.enh:plus)?`<div class="c-plus">+${o.enh!=null?o.enh:plus}</div>`:''}${o.star?`<div class="c-star">${'★'.repeat(o.star)}${o.evo?` 🧬${o.evo}`:''}</div>`:''}${o.fa?`<div class="c-fa">FA</div>`:''}${o.count>1?`<div class="c-cnt">x${o.count}</div>`:''}
+ ${o.bd?`<div class="c-bd">${o.bd}</div>`:''}${(o.enh!=null?o.enh:plus)?`<div class="c-plus">+${o.enh!=null?o.enh:plus}</div>`:''}${o.star?`<div class="c-star">${'★'.repeat(o.star)}${o.evo?` 🧬${o.evo}`:''}</div>`:''}${o.fa?`<div class="c-fa">FA</div>`:''}${isDeep(c)?`<div class="c-deep">🌌딥3</div>`:''}${o.count>1?`<div class="c-cnt">x${o.count}</div>`:''}
  <div class="c-name">${c.name}</div><div class="c-team" style="background:${t[1]}">${t[0]}</div></div>`;
  return o.size==='fill'?`<div class="cw">${h}</div>`:h}
 /* ---------- FA 계약: 다른 팀 선수를 우리 팀 소속으로 (🏠 프랜차이즈 · 🤝 팀 케미 · 우리 팀 MVP/FMVP 추가 슬롯 인정) ---------- */
@@ -1233,7 +1244,7 @@ function myRosterCards(){return {st:S.lineup.st.map(u=>u?invGet(u):null),bn:S.li
  (종결 카드 수 제한·페널티 없음 — 대신 MVP·FMVP 카드가 합쳐서 2장 제한) */
 const DYN_MAX=5;
 // 🏟️ 구단 밸런스 보정: 모든 구단의 이론상 최대 팀 OVR이 같아지도록, 상대적으로 약한 구단의 라인업 전원 능력치에 더해짐 (bestRoster 기준으로 계산한 값)
-let TEAM_EQ={"CHI":2.1,"LAL":0.7,"BOS":1.4,"GSW":2.1,"SAS":2.8,"MIA":0.7,"HOU":3.5,"CLE":3.5,"DAL":1.4,"MIL":1.4,"DEN":4.9,"PHI":2.1,"OKC":0.7,"UTA":0,"DET":0.7,"PHX":1.4,"NYK":0.7,"TOR":4.2,"ORL":2.8,"ATL":7,"BKN":7.7,"CHA":7.7,"IND":7,"WAS":7.7,"MIN":7,"POR":7,"SAC":6.3,"MEM":7,"NOP":8.4,"LAC":6.3}; /* 이론상 최대 팀 OVR 같게 (v67 기준) */
+let TEAM_EQ={"CHI":2.1,"LAL":0.7,"BOS":1.4,"GSW":2.1,"SAS":2.8,"MIA":0.7,"HOU":3.5,"CLE":3.5,"DAL":1.4,"MIL":1.4,"DEN":4.2,"PHI":2.1,"OKC":0.7,"UTA":0,"DET":0.7,"PHX":1.4,"NYK":0.7,"TOR":4.2,"ORL":2.8,"ATL":7,"BKN":7.7,"CHA":7,"IND":7,"WAS":6.3,"MIN":7,"POR":7,"SAC":6.3,"MEM":7,"NOP":8.4,"LAC":6.3}; /* 이론상 최대 팀 OVR 같게 (v67 기준) */
 const YR_SYN=n=>n>=5?5:n>=4?4:n>=3?3:n>=2?1:0; // 📅 같은 시즌(연도) 2명 +1 · 3명 +3 · 4명 +4 · 5명↑ +5 (팀 무관)
 const FA_FR=2;
 const legBonus=(c,code)=>c.tm===code&&!c.fa?((c.award==='ICON'||c.award==='RET')?7:(c.award||c.grade==='L'||isTop(c))?5:0):0; // 🌟 우리 팀 레전드 추가 시너지
@@ -1289,7 +1300,7 @@ const TD_N={man:'맨투맨',zone:'지역방어',press:'풀코트 프레스'};
 const MATCH={balance:{man:0,zone:0,press:.01},pnr:{man:.03,zone:-.01,press:.01},iso:{man:.015,zone:-.03,press:.02},
  three:{man:0,zone:.035,press:-.01},post:{man:.02,zone:-.035,press:.01},run:{man:.01,zone:.02,press:.03}};
 function ftPct(p){return clamp(.5+(R(p,'mid')*.6+R(p,'iq')*.4-60)*.011,.45,.93)}
-function madeText(p,t){return t==='three'?`🎯 ${p.name}, 3점슛 성공!`:t==='mid'?`${p.name}, 미들레인지 점퍼 성공`:t==='dunk'?`💥 ${p.name}의 슬램덩크!`:`${p.name}, 레이업 성공`}
+function madeText(p,t){return t==='three'&&isDeep(p.c)&&rnd()<.45?`🌌 ${p.name}, 로고 앞 딥쓰리 성공!`:t==='three'?`🎯 ${p.name}, 3점슛 성공!`:t==='mid'?`${p.name}, 미들레인지 점퍼 성공`:t==='dunk'?`💥 ${p.name}의 슬램덩크!`:`${p.name}, 레이업 성공`}
 function missText(p,t){return t==='three'?`${p.name}의 3점슛, 림을 외면합니다`:t==='mid'?`${p.name}의 점퍼 불발`:t==='dunk'?`${p.name}의 덩크가 림을 맞고 튕겨나옵니다`:`${p.name}의 레이업 실패`}
 
 class Game{
@@ -1310,7 +1321,7 @@ class Game{
   const kd=['man','zone','press'],wd=[3,opp.o==='post'||opp.o==='iso'?2.5:1.2,.6];
   if(opp.o==='three')wd[1]=.4;this.tac[s].d=kd[pickIdx(wd)]}
  prob(sh,type,df,dc,passer,scr){const tmd=avg(dc.map(p=>R(p,'tmd')));const rp=dc.reduce((a,b)=>R(b,'blk')>R(a,'blk')?b:a);let p;
-  if(type==='three')p=.34+(R(sh,'thr')-80)*.0055-(R(df,'per')-80)*.0045;
+  if(type==='three')p=.34+(R(sh,'thr')-80)*.0055-(R(df,'per')-80)*(isDeep(sh.c)?.002:.0045);
   else if(type==='mid')p=.40+(R(sh,'mid')-80)*.005-(R(df,'per')-80)*.0042;
   else if(type==='lay')p=.55+(R(sh,'lay')-80)*.0045-(R(df,'per')-80)*.002-(R(rp,'blk')-80)*.0025;
   else p=.78+(R(sh,'dnk')-80)*.0035-(R(rp,'blk')-80)*.003;
@@ -1322,7 +1333,7 @@ class Game{
  chooseType(sh,tO,tD,dm){let w3=Math.pow(R(sh,'thr')/100,5)*.95,wm=Math.pow(R(sh,'mid')/100,5)*.75,wr=Math.pow(Math.max(R(sh,'lay'),R(sh,'dnk'))/100,5)*1.1;
   if(tO==='three')w3*=2.2;if(tO==='post'){wr*=1.6;wm*=1.2;w3*=.5}if(tO==='pnr'){wr*=1.3;wm*=1.2}if(tO==='iso')wm*=1.3;if(tO==='run'){wr*=1.6;w3*=1.3;wm*=.6}
   if(tD==='zone'){w3*=1.3;wr*=.8}if(dm&&dm.type==='rim')wr*=.7;if(dm&&dm.type==='perim')w3*=.6;
-  const k=pickIdx([w3,wm,wr]);if(k===0)return 'three';if(k===1)return 'mid';return this.rimType(sh,true)}
+  if(isDeep(sh.c))w3*=1.3;const k=pickIdx([w3,wm,wr]);if(k===0)return 'three';if(k===1)return 'mid';return this.rimType(sh,true)}
  rimType(sh,random){return random?(R(sh,'dnk')>=70&&rnd()<(R(sh,'dnk')-62)/45?'dunk':'lay'):(R(sh,'dnk')>=82?'dunk':'lay')}
  add(s,p,n,ev){this.score[s]+=n;p.box.pts+=n;ev.pts+=n}
  rebound(ev,oc,dc,extra){const orb=.24+(avg(oc.map(p=>R(p,'reb')))-avg(dc.map(p=>R(p,'reb'))))*.004+(avg(oc.map(p=>p.str||65))-avg(dc.map(p=>p.str||65)))*.0008+extra;
@@ -1769,7 +1780,7 @@ function cardDetail(id,backTeam){if(backTeam){const _o=openModal;openModal=(h,o)
    <button class="btn sm ${same.length?'':'sec'}" ${same.length?'':'disabled'} onclick="promote('${id}','same')">같은 선수 카드 1장 (보유 ${same.length})</button>
    <button class="btn sm ${pp.total>=pp.need?'':'sec'}" ${pp.total>=pp.need?'':'disabled'} onclick="promote('${id}','grade')">🃏 아무 카드나 재료로 (점수 ${Math.min(pp.total,pp.need)}/${pp.need})</button><button class="btn sec sm" ${(S.ap||0)<apStar(c,star)?'disabled':''} onclick="promoteAP('${id}')">🏅 재료 없이 승급 (🏅 ${apStar(c,star)})</button></div>
    <div class="mut" style="font-size:12px;margin-top:4px">같은 선수는 시즌 무관 · <b>모든 카드가 재료</b>: 노멀 1 · 레어 2 · 에픽 4 · 레전드 8 · 종결 12 · 어워드 16 · NBA 레전드 24점 (점수 낮은 카드부터 사용, 라인업·강화·뱃지 카드 제외)</div>`}
-  ${evoSection(id,main)}${statSection(id)}${awakenSection(id,main)}${badgeSection(id,main)}${faSection(id,main)}${hr}
+  ${isDeep(CARDS[id])?`<div class="mut" style="font-size:12.5px;margin:6px 0">🌌 <b>딥쓰리 슈터</b> — 로고 근처에서도 쏘는 장거리 3점: 상대 외곽 수비의 견제를 절반 이하로 받고, 3점 시도가 늘어나요</div>`:''}${evoSection(id,main)}${statSection(id)}${awakenSection(id,main)}${badgeSection(id,main)}${faSection(id,main)}${hr}
   <div class="row" style="justify-content:space-between"><span class="mut" style="font-size:13px">보유 ${copies.length}장</span><button class="btn sec sm" ${!sellable.length?'disabled':''} onclick="sell('${id}')">판매 (+${fmt(sellable.length?sellPrice(sellable[0]):SELL[c.grade])})</button></div></div>`:'<p class="mut" style="margin-top:14px">🔒 아직 보유하지 않은 카드입니다.</p>'}
  <div style="margin-top:14px">
  <div class="row" style="margin-bottom:12px">${SLOTS.map(p=>`<span class="tag">${p} ${Math.round(calcOvr(st,c.pos)*posMult(c.pos,p))}</span>`).join('')}</div>
@@ -2555,7 +2566,7 @@ function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;let t=((p.x
 function arcType(pl,random){const d=dst(pl,HOOP);if(d<5.5){const dk=R(pl.p,'dnk');return dk>=72&&d<4&&(random?rnd()<(dk-60)/40:dk>=82)?'dunk':'lay'}return isThreeAt(pl.x,pl.y)?'three':'mid'}
 function arcProb(sh,type,def,dd,q,boost){let b=type==='three'?.38+(R(sh,'thr')-80)*.007:type==='mid'?.47+(R(sh,'mid')-80)*.006:type==='dunk'?.88+(R(sh,'dnk')-80)*.004:.66+(R(sh,'lay')-80)*.005;
  const rim=type==='lay'||type==='dunk';const dr=rim?R(def,'blk')*.6+R(def,'per')*.4:R(def,'per');
- const con=clamp(1-(dd-1.2)/6,0,1)*(.45+dr/300)*(boost||1);b*=1-.38*Math.min(1,con);b*=.62+.5*q;return clamp(b,.03,.97)}
+ const con=clamp(1-(dd-1.2)/6,0,1)*(.45+dr/300)*(boost||1)*(type==='three'&&sh.c&&isDeep(sh.c)?.6:1);b*=1-.38*Math.min(1,con);b*=.62+.5*q;return clamp(b,.03,.97)}
 function inputVec(){const A=ARC;if(A.joy.x||A.joy.y)return {x:A.joy.x,y:A.joy.y};const k=A.keys;let x=(k.has('d')||k.has('arrowright'))-(k.has('a')||k.has('arrowleft')),y=(k.has('s')||k.has('arrowdown'))-(k.has('w')||k.has('arrowup'));const m=Math.hypot(x,y);return m?{x:x/m,y:y/m}:{x:0,y:0}}
 function flyBall(from,to,dur,shot,done){ARC.ball.fl={x0:from.x,y0:from.y,x1:to.x,y1:to.y,t:0,dur,shot,done}}
 function arcLoop(now){const A=ARC;if(!A||!A.running)return;const dt=Math.min(.05,(now-A.last)/1000);A.last=now;
