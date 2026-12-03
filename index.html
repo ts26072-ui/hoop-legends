@@ -339,7 +339,7 @@ details.help[open]>summary::after{content:"▴"}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.03.9.1'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.03.9.2'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -3137,14 +3137,14 @@ function arc3Draw(){const A=ARC,V=A.v3,now=performance.now(),dt=Math.min(.05,Mat
 
 /* Unity 3D 렌더러: 경기 진행은 그대로 JS, 화면만 Unity(WebGL)가 그림 */
 const U3D_BASE=(()=>{try{return localStorage.getItem('hl_u3d_base')}catch(e){return null}})()||'https://ts26072-ui.github.io/hoop-legends/u3d/Build/',U3D_F={"loader": "hl3d.loader.js", "data": "hl3d.data.unityweb", "fw": "hl3d.framework.js.unityweb", "code": "hl3d.wasm.unityweb"};
-let U3D=null;
+let U3D=null;const U3V='?v='+encodeURIComponent(GAME_VER);function u3dRetry(){if((window.__u3dTries=(window.__u3dTries||0)+1)>2)return false;try{if(U3D&&U3D.cv)U3D.cv.remove()}catch(e){}U3D=null;return true}
 function u3dLoad(onProg){if(U3D&&U3D.p){U3D.onProg=onProg;return U3D.p}
  U3D={onProg};const cv=document.createElement('canvas');cv.id='u3dc';cv.className='arc3';cv.tabIndex=-1;cv.style.visibility='hidden';U3D.cv=cv;
  const mob=matchMedia('(max-width:760px)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
- U3D.p=new Promise((res,rej)=>{const go=()=>{try{createUnityInstance(cv,{dataUrl:U3D_BASE+U3D_F.data,frameworkUrl:U3D_BASE+U3D_F.fw,codeUrl:U3D_BASE+U3D_F.code,
+ U3D.p=new Promise((res,rej)=>{const go=()=>{try{createUnityInstance(cv,{dataUrl:U3D_BASE+U3D_F.data+U3V,frameworkUrl:U3D_BASE+U3D_F.fw+U3V,codeUrl:U3D_BASE+U3D_F.code+U3V,
    streamingAssetsUrl:'StreamingAssets',companyName:'HoopLegends',productName:'HoopLegends3D',productVersion:'1',devicePixelRatio:Math.min(window.devicePixelRatio||1,mob?1.5:2),
    showBanner:(m,t)=>{if(t==='error')console.warn('Unity:',m)}},pr=>{U3D.prog=pr;if(U3D.onProg)U3D.onProg(pr)}).then(i=>{U3D.inst=i;res(i)}).catch(rej)}catch(e){rej(e)}};
-  if(window.createUnityInstance)return go();const s=document.createElement('script');s.src=U3D_BASE+U3D_F.loader;s.onload=go;s.onerror=()=>rej(new Error('loader'));document.head.appendChild(s);
+  if(window.createUnityInstance)return go();const s=document.createElement('script');s.src=U3D_BASE+U3D_F.loader+U3V;s.onload=go;s.onerror=()=>rej(new Error('loader'));document.head.appendChild(s);
   setTimeout(()=>{if(!U3D.inst)rej(new Error('timeout'))},90000)});
  U3D.p.catch(e=>{console.warn('Unity 3D 실패',e);U3D.fail=true});return U3D.p}
 function u3dSend(m,v){try{U3D.inst.SendMessage('Bridge',m,v)}catch(e){console.warn(e)}}
@@ -3153,14 +3153,14 @@ function u3dFakeT(list){const mk=function(a){if(a&&typeof a==='object'&&!Array.i
  return new Proxy({},{get(t,k){if(k==='CanvasTexture')return function(c){this.image=c;this.repeat={set(){}};list.push(this);let up=null;Object.defineProperty(this,'needsUpdate',{set:()=>{if(this.onUp)this.onUp()}})};
   if(k==='sRGBEncoding'||k==='RepeatWrapping')return 0;return mk}})}
 function u3dTex(key,c){try{u3dSend('Tex',key+'|'+c.toDataURL('image/jpeg',.9).split(',')[1])}catch(e){console.warn(e)}}
-function arc3Init(){const A=ARC;if(!A||A.v3)return;if(S.u3d===false||(U3D&&U3D.fail))return arc3InitThree();
+function arc3Init(){const A=ARC;if(!A||A.v3)return;if(S.u3d===false||(U3D&&U3D.fail&&!u3dRetry()))return arc3InitThree();
  const V={ok:false,u:true};A.v3=V;const m=$('#arcMsg'),clr=()=>{if(m&&m.textContent.indexOf('3D 경기장')>=0)m.textContent=''};
  if(m&&!m.textContent)m.textContent='🎮 3D 경기장 불러오는 중…';
  u3dLoad(pr=>{if(m&&ARC===A&&A.v3===V&&(!m.textContent||m.textContent.indexOf('3D 경기장')>=0))m.textContent='🎮 3D 경기장 불러오는 중… '+Math.round(pr*100)+'%'});
  const wrap=document.querySelector('.arc-wrap');if(wrap&&U3D.cv.parentNode!==wrap)wrap.insertBefore(U3D.cv,wrap.firstChild);
  U3D.p.then(inst=>{if(ARC!==A||A.v3!==V||!A.running){if(!ARC||!ARC.v3)u3dSend('Active','0');return}try{arcUBuild(A,V);V.ok=true;arcLayout();clr()}catch(e){console.error(e);arcUFail(A,V)}})
   .catch(()=>{clr();arcUFail(A,V)})}
-function arcUFail(A,V){if(U3D&&U3D.cv)U3D.cv.style.visibility='hidden';if(ARC===A&&A.v3===V){A.v3=null;arc3InitThree()}}
+function arcUFail(A,V){if(U3D&&U3D.cv)U3D.cv.style.visibility='hidden';if(ARC===A&&A.v3===V){A.v3=null;arc3InitThree();setTimeout(()=>{if(ARC===A)arcMsg('⚠️ 3D 엔진을 못 불러와 간이 3D로 표시 중 — 다음 경기에서 다시 시도해요','#ffd84a',4)},600)}}
 function arcUBuildOld(A,V){const cv=U3D.cv,wrap=document.querySelector('.arc-wrap');cv.style.position='';cv.style.left='';if(cv.parentNode!==wrap)wrap.insertBefore(cv,wrap.firstChild);
  u3dSend('Active','1');
  const pl=A.pl.map(p=>{const card=p.p.c||p.p,f=faceTraits(card),t=G.t[p.s];return {sk:f.sk,hc:f.hc,hair:f.hair,sho:t.c1,shoe:shadeHex(t.c2,-.05),band:(p.p.num|0)%3===0,scl:1.12*(POS3[p.p.pos]||1)}});
