@@ -339,7 +339,7 @@ details.help[open]>summary::after{content:"▴"}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.03.9'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.03.10'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -2773,8 +2773,8 @@ function arcStepOld(dt){const A=ARC;A.pl.forEach(p=>{p.stun=Math.max(0,p.stun-dt
  else if(A.holder){b.x=A.holder.x+.9;b.y=A.holder.y-.4;b.h=0}
  if(A.gather){A.gather.t-=dt;if(A.gather.t<=0){const g=A.gather;A.gather=null;arcShoot(g.p,g.q)}}
  if(A.clear&&A.holder&&(A.full?A.holder.y<46:(isThreeAt(A.holder.x,A.holder.y)||A.holder.y>24))){A.clear=false;arcMsg(A.full?'🏀 하프코트 통과 — 공격!':'🏀 공격 시작!','#ffb347',.6)}
- if(A.meter){A.meter.t+=dt/.9;if(A.meter.t>=1.3)userRelease()}
- const c=A.ctrl;if(c&&!A.meter&&!A.drv&&!(A.gather&&A.gather.p===c)){const v=inputVec();if(v.x||v.y){const sp=arcSpd(c);c.x+=v.x*sp*dt;c.y+=v.y*sp*dt;clampPl(c)}
+ if(A.meter){A.meter.t+=dt/.55;if(A.meter.t>=1.3)userRelease()}
+ const c=A.ctrl;if(c&&!A.meter&&!A.drv&&!(A.gather&&A.gather.p===c)){const v=inputVec();if(v.x||v.y){arcUserMove(c,v,dt)}
   else if(S.autoDef&&A.off!==0&&c.s===0){if(A.reb){moveTo(c,A.reb.x,A.reb.y,dt);const f=A.ball.fl;if(f&&f.shot==='reb'&&f.dur-f.t<.3&&dst(c,A.reb)<5&&c.jump<=0)c.jump=.5}
    else{const man=AP_(A.off,c.i),onB=man===A.holder,k=onB?.2:.36;moveTo(c,man.x+(HOOP.x-man.x)*k,man.y+(HOOP.y-man.y)*k,dt);if(A.gather&&dst(c,A.gather.p)<4.5&&A.gather.t<.24&&c.jump<=0)c.jump=.5}}}
  arcAI(dt,false);arcSeparate();
@@ -2800,7 +2800,7 @@ function aiHandler(dt){const A=ARC,h=A.holder;A.aiT-=dt;if(A.aiT>0)return;if(A.c
  if(rnd()<.5){const mates=A.pl.filter(x=>x.s===h.s&&x!==h);const t=mates[pickIdx(mates.map(m=>Math.pow(m.p.ovr/100,3)*(.5+nearestDef(m).d/4)))];arcPass(h,t);A.aiT=.5;return}
  if(rnd()<.55){h.tx=25+(rnd()-.5)*8;h.ty=6+rnd()*3}else{h.tx=OFF_F[h.i][0]+(rnd()-.5)*8;h.ty=OFF_F[h.i][1]+(rnd()-.5)*6}A.aiT=.4+rnd()*.5}
 function arcScore(s,pl,n){G.score[s]+=n;pl.p.box.pts+=n}
-function arcMove(pl,kind){const A=ARC;if(A.state!=='live'||A.holder!==pl||A.meter||A.gather||pl.mv||pl.stun>0||pl.mvc>0)return false;
+function arcMoveOld(pl,kind){const A=ARC;if(A.state!=='live'||A.holder!==pl||A.meter||A.gather||pl.mv||pl.stun>0||pl.mvc>0)return false;
  const nd=nearestDef(pl),d=nd.p,toH=Math.atan2(HOOP.x-pl.x,HOOP.y-pl.y),fx=Math.sin(toH),fy=Math.cos(toH);let sg=rnd()<.5?1:-1;
  if(!kind){const v=pl===A.ctrl?inputVec():{x:0,y:0};const fwd=v.x*fx+v.y*fy,side=v.x*fy-v.y*fx;if(Math.abs(side)>.2)sg=side>0?1:-1;kind=fwd<-.5?'step':Math.abs(side)>.4?'cross':(v.x||v.y)?'spin':'hes';if(pl!==A.ctrl)kind=['cross','cross','spin','step','hes'][Math.floor(rnd()*5)]}
  const N={cross:'크로스오버',spin:'스핀 무브',step:'스텝백',hes:'헤지테이션'}[kind];let vx=fx*4,vy=fy*4;
@@ -3574,18 +3574,20 @@ function arcAnim(A,V,p,a,dt,rdt){const h=A.holder,hw=arcW(HOOP.x,HOOP.y),toH=Mat
  const user=A.meter&&p===A.ctrl&&p===h,shooting=(A.gather&&A.gather.p===p)||user,fs=a.scl*HL_FT;
  if(shooting&&!a.shoot){a.shoot=1;const ty=arcType(p,false),rim=ty==='lay'||ty==='dunk';a.sk=ty;a.actT=99;a.liftT=ty==='dunk'?1.8:0;
   if(rim){hlClip(a,'runjump',{from:0,rate:user?.45:.8,stop:.36,rs:0,fade:.1});a.ov=ty==='dunk'?3:2}
-  else{hlClip(a,'jump',{from:user?.265:.61,rate:1,stop:1.12,rs:0,fade:.1});a.ov=1}
-  a.ovP=0;a.ovWT=1;a.ovK=10;a.relT=0}
+  else{hlClip(a,'jump',{from:user?.4:.61,rate:user?1.45:1.3,stop:1.12,rs:0,fade:.1});a.ov=1}
+  a.ovP=0;a.ovWT=1;a.ovK=12;a.relT=0;a.shT=0}
+ if(a.shoot&&a.ov===1&&!a.relT){a.shT+=dt;a.ovP=.5*clamp(user&&A.meter?A.meter.t/.6:a.shT/.25,0,1)}
  if(!shooting&&a.shoot){a.shoot=0;a.cur.stop=null;a.cur.r=a.cur.n==='runjump'?1.2:1;a.relT=.001;a.actT=.62}
- if(a.relT>0){a.relT+=dt;a.ovP=clamp(a.relT/.18,0,1);if(a.relT>.42){a.ovWT=0;a.liftT=0}}
+ if(a.relT>0){a.relT+=dt;a.ovP=a.ov===1?.5+.5*clamp(a.relT/.14,0,1):clamp(a.relT/.18,0,1);if(a.relT>.42){a.ovWT=0;a.liftT=0;if(a.relT>.5)a.relT=0}}
  a.lift+=((a.liftT||0)-a.lift)*Math.min(1,dt*7);
  if(!a.shoot){
   if(p.fall>0&&!a.falling){a.falling=1;hlClip(a,'fall',{from:.85,rs:0,fade:.08,stop:2.3});a.actT=p.fall+.35;a.ovWT=0}
   if(p.fall<=0)a.falling=0;
   if(p.jump>0&&!a.jumping&&!a.falling){a.jumping=1;hlClip(a,'block',{from:.04,rate:1.25,stop:.95,rs:0,fade:.07});a.actT=.72;a.ov=4;a.ovP=0;a.ovWT=1;a.ovK=14}
   if(p.jump<=0&&a.jumping){a.jumping=0;a.ovWT=0}
-  if(p.mv&&!a.mvOn&&!a.falling){a.mvOn=1;if(p.mv.k==='spin'){hlClip(a,'spin',{from:.05,rate:2.6,rs:0,fade:.06});a.actT=.45}else if(p.mv.k==='step'){hlClip(a,'stepback',{from:0,rate:1.6,rs:0,fade:.06});a.actT=.45}}
-  if(!p.mv)a.mvOn=0}
+  if(p.mv&&!a.mvOn&&!a.falling){a.mvOn=1;if(p.mv.k==='spin'){hlClip(a,'spin',{from:.05,rate:2.6,rs:0,fade:.06});a.actT=.45}else if(p.mv.k==='step'){hlClip(a,'stepback',{from:0,rate:1.6,rs:0,fade:.06});a.actT=.45}else if(MVC[p.mv.k]){a.ov=5;a.ovWT=1;a.ovK=18}}
+  if(p.mv&&MVC[p.mv.k]&&a.ov===5)a.ovP=MVC[p.mv.k]+clamp(1-p.mv.t/(p.mv.T||.45),0,.999);
+  if(!p.mv){if(a.mvOn&&a.ov===5)a.ovWT=0;a.mvOn=0}}
  let face;
  if(a.shoot||a.relT>0&&a.relT<.5)face=toH;
  else if(p===h)face=a.sp>3?a.mvA:toH;
@@ -3614,16 +3616,16 @@ function arcUDraw(){const A=ARC,V=A.v3,now=performance.now(),rdt=Math.min(.05,Ma
   if(d>14){a.sp=0}else if(run){a.sp+=(Math.min(d/rdt,26)-a.sp)*Math.min(1,rdt*8);if(d>.03)a.mvA=Math.atan2(dx,dz)}
   a.x=w[0];a.z=w[1];if(p===h)hi=i;
   arcAnim(A,V,p,a,dt,rdt);hlStepA(a,dt);a.x=w[0];a.z=w[1]});
- if(h&&hi>=0){const a=V.acts[hi];if(a.shoot)mode=a.ov===1?2:3;else{mode=1;pp=a.cur.n==='dribble'?hlDribU(a.cur.t):((V.t*2.4)%1)}}
+ let bk=0;if(h&&hi>=0){const a=V.acts[hi];if(a.shoot)mode=a.ov===1?2:3;else if(h.mv&&MVB[h.mv.k]){mode=5;bk=MVB[h.mv.k];pp=clamp(1-h.mv.t/(h.mv.T||.45),0,1)}else if(h.mv&&h.mv.k==='euro')mode=3;else{mode=1;pp=a.cur.n==='dribble'?hlDribU(a.cur.t):((V.t*2.4)%1)}}
  const sum=G.score;if(sum[0]!==V.sum[0]||sum[1]!==V.sum[1]){const sd=sum[0]!==V.sum[0]?0:1;V.sum=[sum[0],sum[1]];V.netT=.55;V.crowdT=sd===0?1.8:.6}
  let ns=1;if(V.netT>0){V.netT-=rdt;ns=1+Math.sin(V.netT*22)*.25*Math.max(0,V.netT)/.55}if(V.crowdT>0)V.crowdT=Math.max(0,V.crowdT-rdt*.5);
  const W=V.w||innerWidth,H=V.h||innerHeight,as=W/Math.max(1,H),fb=h&&hi>=0?[V.acts[hi].x,V.acts[hi].z]:[V.lb[0],V.lb[2]];
  let cp,cl,fov;
  {const zc=clamp(fb[1],17,77);cp=[-60,35,zc];cl=[fb[0]*.25,1.5,zc];fov=as>=1.5?34:clamp(2*Math.atan(Math.tan(17*Math.PI/180)*1.5/as)*180/Math.PI,34,60)}
- const k=V.camK?Math.min(1,rdt*2.4):1;V.camK=1;for(let i=0;i<3;i++){V.cp[i]+=(cp[i]-V.cp[i])*k;V.cl[i]+=(cl[i]-V.cl[i])*k}V.fov+=(fov-V.fov)*k;
+ const k=V.camK?Math.min(1,rdt*2.4):1;V.camK=1;for(let i=0;i<3;i++){V.cp[i]+=(cp[i]-V.cp[i])*k;V.cl[i]+=(cl[i]-V.cl[i])*k}V.fov+=(fov-V.fov)*k;if(V.punch>0)V.punch=Math.max(0,V.punch-rdt*1.6);
  const c=A.ctrl,rs=A.reb;let pt=null;if(A.off===0&&c&&h===c&&A.state==='live'&&!A.meter){try{pt=bestPassTarget()}catch(e){}}
  const cw=c?arcW(c.x,c.y):[0,0],tw=pt?arcW(pt.x,pt.y):[0,0],rw=rs?arcW(rs.x,rs.y):[0,0];
- const hd=[V.cp[0],V.cp[1],V.cp[2],V.cl[0],V.cl[1],V.cl[2],V.fov,mode,hi,V.lb[0],V.lb[1],V.lb[2],0,pp,rs?1:0,rw[0],rw[1],1,ns,V.acts.length,V.crowdT];
+ const pu=V.punch?Math.sin(Math.min(1,V.punch)*Math.PI):0,hd=[V.cp[0],V.cp[1],V.cp[2],V.cl[0],V.cl[1],V.cl[2],V.fov-pu*9,mode,hi,V.lb[0],V.lb[1],V.lb[2],bk,pp,rs?1:0,rw[0],rw[1],1,ns,V.acts.length,V.crowdT];
  V.acts.forEach(a=>{const cur=HLC[a.cur.n],pr=a.prev?HLC[a.prev.n]:cur,fading=a.fk<1&&a.prev;
   hd.push(a.x,a.z,a.ry,fading?pr.id:cur.id,fading?hlCT(a.prev.n,a.prev.t):hlCT(a.cur.n,a.cur.t),cur.id,hlCT(a.cur.n,a.cur.t),fading?a.fk:0,a.ov,a.ovP,a.ovW,1,a.lift)});
  hd.push(c?1:0,cw[0],cw[1],pt?1:0,tw[0],tw[1]);
@@ -3643,29 +3645,77 @@ function arcRotFit(){const v=$('#view'),on=document.body.classList.contains('arc
  if(on){const W=innerWidth,H=(window.visualViewport&&visualViewport.height)||innerHeight;Object.assign(v.style,{position:'fixed',left:'0',top:'0',width:H+'px',height:W+'px',transform:`translateX(${W}px) rotate(90deg)`,transformOrigin:'0 0',zIndex:'30',margin:'0'})}
  else['position','left','top','width','height','transform','transformOrigin','zIndex','margin'].forEach(k=>v.style[k]='');return on}
 function arcLoc2(dx,dy){return arcRot()?[dy,-dx]:[dx,dy]}
-const TPN={pnr:'픽앤롤',gng:'기브앤고',iso:'아이솔레이션',stg:'스태거 스크린'};
-function tpGet(){return Object.assign({U:'pnr',L:'gng',R:'iso',D:'stg'},S.tplays||{})}
-function tpSettings(){const A=ARC;if(A)A.paused=true;const t=tpGet(),nm={U:'↑ 위로 밀기',L:'← 왼쪽',R:'→ 오른쪽',D:'↓ 아래'};
- openModal(`<h2>🧩 팀 개인기 설정</h2><p class="mut" style="font-size:13px;margin-top:-4px">질주 버튼을 <b>길게 누른 채 밀면</b> 그 방향에 맞춘 팀 개인기가 나가요.</p>
- ${['U','L','R','D'].map(d=>`<div class="row" style="justify-content:space-between;margin:8px 0"><b>${nm[d]}</b><select id="tp_${d}" style="padding:6px 8px;border-radius:8px">${Object.keys(TPN).map(k=>`<option value="${k}" ${t[d]===k?'selected':''}>${TPN[k]}</option>`).join('')}</select></div>`).join('')}
- <div class="mut" style="font-size:12px;line-height:1.7">픽앤롤: 빅맨이 내 수비를 막아주고 골밑으로 굴러가요<br>기브앤고: 동료에게 주고 바로 골밑으로 뛰면 다시 받아요<br>아이솔레이션: 동료들이 코너로 빠져 1:1 공간을 만들어요<br>스태거 스크린: 슈터가 스크린 두 개를 타고 3점 라인에서 오픈돼요</div>
- <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="S.tplays={};['U','L','R','D'].forEach(d=>S.tplays[d]=$('#tp_'+d).value);save();closeModal();if(ARC)ARC.paused=false;toast('팀 개인기 저장')">저장</button></div>`,{lock:true})}
+const TPN={pnr:'픽앤롤',pnp:'픽앤팝',gng:'기브앤고',iso:'아이솔레이션',stg:'스태거 스크린',tri:'트라이앵글',show:'쇼타임 속공',splash:'스플래시 커튼',ball:'볼 무브먼트',flex:'플렉스 컷',post:'포스트업',hho:'핸드오프',sev:'7초 오펜스'};
+const TPD={pnr:'빅맨이 내 수비를 막고 골밑으로 굴러가요',pnp:'빅맨이 스크린 뒤 3점 라인으로 빠져요',gng:'동료에게 주고 바로 골밑으로 뛰면 다시 받아요',iso:'동료들이 코너로 빠져 1:1 공간을 만들어요',stg:'슈터가 스크린 두 개를 타고 3점 라인에서 오픈돼요',
+ tri:'빅맨이 포스트에서 받고, 나는 컷인해서 리턴 패스를 받아요',show:'모두가 속공 레인을 채우고 나는 폭발 질주',splash:'최고 슈터가 커튼 스크린을 타고 완전 오픈',ball:'원터치 패스가 연달아 돌며 수비가 무너져요',
+ flex:'백스크린을 받은 동료가 베이스라인으로 컷인',post:'빅맨이 블록에서 받고 바로 포스트 무브',hho:'빅맨이 다가와 공을 건네며 내 수비를 막아요',sev:'픽앤롤 + 슈터들이 코너로 퍼지는 고속 공격'};
+const CLUB_TP={CHI:'tri',LAL:'show',GSW:'splash',SAS:'ball',BOS:'flex',HOU:'post',PHX:'sev',UTA:'pnr',DEN:'hho',MIA:'iso',CLE:'iso',DAL:'pnr',MIL:'show',PHI:'post',OKC:'iso',DET:'flex',NYK:'pnp',TOR:'flex',ORL:'post',ATL:'pnr',BKN:'iso',CHA:'show',IND:'ball',WAS:'pnp',MIN:'pnp',POR:'pnp',SAC:'hho',MEM:'post',NOP:'post',LAC:'pnr'};
+function tpKey(){return S.myCode||'ME'}
+function tpDef(){const sig=CLUB_TP[S.myCode]||'pnp',d={U:sig,L:'gng',R:'iso',D:'stg'};['L','R','D'].forEach(k=>{if(d[k]===sig)d[k]='pnr'});return d}
+function tpGet(){const m=S.tpClub||{};return Object.assign(tpDef(),m[tpKey()]||{})}
+const MVN={cross:'크로스오버',btl:'레그스루',btb:'비하인드 백',spin:'스핀 무브',step:'스텝백',hes:'헤지테이션',euro:'유로 스텝'};
+const MVC={cross:1,btl:2,btb:3,hes:4,euro:5},MVB={cross:1,btl:2,btb:3};
+const SIGM=[['아이버슨','cross','킬러 크로스오버'],['어빙','btb','비하인드 백 콤보'],['하든','step','스텝백 3'],['돈치치','step','루카 스텝백'],['올라주원','spin','드림 셰이크'],['커리','btl','레그스루 콤보'],['크리스 폴','hes','CP3 헤지테이션'],
+ ['코비','spin','맘바 스핀'],['조던','step','페이더웨이 스텝'],['웨이드','euro','유로 스텝'],['아데토쿤보','euro','그릭 유로'],['지노빌리','euro','원조 유로 스텝'],['매직','btb','쇼타임 비하인드'],['웨스트브룩','hes','풀스피드 헤지'],
+ ['로즈','cross','로즈 크로스'],['길저스','hes','헤지 & 고'],['파커','euro','파커 유로'],['내쉬','btl','내쉬 레그스루'],['하더웨이','cross','페니 크로스'],['르브론','spin','킹 스핀'],['듀란트','cross','슬림 크로스'],['요키치','spin','조커 피벗'],
+ ['오닐','spin','샤크 드롭스텝'],['던컨','spin','빅 펀더멘털'],['맥그레이디','btl','T-맥 레그스루'],['카터','spin','빈스 360'],['릴라드','step','데임 스텝백'],['모란트','euro','자 유로'],['영','hes','아이스 헤지'],['레너드','spin','클로 스핀'],['버틀러','spin','지미 버킷']];
+function arcSig(pl){if(!pl||!pl.p)return {k:'cross',n:'개인기'};const nm=pl.p.name||'',cu=S.sigm&&S.sigm[nm];if(cu&&MVN[cu])return {k:cu,n:MVN[cu],c:1};
+ for(const e of SIGM)if(nm.includes(e[0]))return {k:e[1],n:e[2]};const dr=R(pl.p,'dr');
+ return dr>=90?{k:'btb',n:'비하인드 백'}:dr>=84?{k:'btl',n:'레그스루'}:R(pl.p,'reb')>dr+12?{k:'spin',n:'파워 스핀'}:{k:'cross',n:'크로스오버'}}
+function tpSettings(){const A=ARC;if(A)A.paused=true;const t=tpGet(),nm={U:'↑ 위로 밀기',L:'← 왼쪽',R:'→ 오른쪽',D:'↓ 아래'},club=CLUB_TP[S.myCode]||'pnp',cn=(TEAMS[S.myCode]||[S.teamName||'내 팀'])[0];
+ const my=A&&A.pl?A.pl.filter(p=>p.s===0):[];
+ openModal(`<h2>🧩 개인기 설정</h2><p class="mut" style="font-size:13px;margin-top:-4px"><b>${esc(cn)}</b> 팀 개인기 · 클럽 시그니처 ⭐ <b>${TPN[club]}</b> (성공 효과 +30%)<br>질주 버튼을 <b>길게 누른 채 밀면</b> 그 방향 팀 개인기가 나가요.</p>
+ ${['U','L','R','D'].map(d=>`<div class="row" style="justify-content:space-between;margin:7px 0"><b>${nm[d]}</b><select id="tp_${d}" style="padding:6px 8px;border-radius:8px;max-width:60%">${Object.keys(TPN).map(k=>`<option value="${k}" ${t[d]===k?'selected':''}>${k===club?'⭐ ':''}${TPN[k]}</option>`).join('')}</select></div>`).join('')}
+ <div class="mut" style="font-size:12px;line-height:1.6;max-height:96px;overflow:auto">${Object.keys(TPN).map(k=>`<b>${TPN[k]}</b>: ${TPD[k]}`).join('<br>')}</div>
+ ${my.length?`<h3 style="margin-top:12px">⭐ 선수별 시그니처 개인기</h3><p class="mut" style="font-size:12.5px;margin-top:-4px">공 잡고 질주 버튼 <b>탭</b> = 시그니처 · 옆으로 밀고 탭 = 드리블 개인기 · 뒤 = 스텝백 · 앞 = 스핀/유로</p>
+ ${my.map((p,i)=>{const base=(()=>{const keep=S.sigm&&S.sigm[p.p.name];if(keep){const o=S.sigm[p.p.name];delete S.sigm[p.p.name];const r=arcSig(p);S.sigm[p.p.name]=o;return r}return arcSig(p)})(),cur=S.sigm&&S.sigm[p.p.name]||'';
+  return `<div class="row" style="justify-content:space-between;margin:6px 0"><span style="font-size:13.5px">${esc(p.p.name)}</span><select id="sg_${i}" style="padding:6px 8px;border-radius:8px;max-width:55%"><option value="">기본: ${esc(base.n)}</option>${Object.keys(MVN).map(k=>`<option value="${k}" ${cur===k?'selected':''}>${MVN[k]}</option>`).join('')}</select></div>`}).join('')}`:''}
+ <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button class="btn sec" onclick="tpSave(true)">기본값</button><button class="btn" onclick="tpSave(false)">저장</button></div>`,{lock:true})}
+function tpSave(reset){const A=ARC,my=A&&A.pl?A.pl.filter(p=>p.s===0):[];S.tpClub=S.tpClub||{};S.sigm=S.sigm||{};
+ if(reset){delete S.tpClub[tpKey()];my.forEach(p=>delete S.sigm[p.p.name])}
+ else{const o={};['U','L','R','D'].forEach(d=>o[d]=$('#tp_'+d).value);S.tpClub[tpKey()]=o;my.forEach((p,i)=>{const e=$('#sg_'+i);if(!e)return;if(e.value)S.sigm[p.p.name]=e.value;else delete S.sigm[p.p.name]})}
+ save();closeModal();if(ARC){ARC.paused=false;updArcBtns()}toast(reset?'기본값으로 되돌렸어요':'개인기 설정 저장')}
 function arcHelp(){const A=ARC;if(A)A.paused=true;openModal(`<h2>🕹️ 조작법</h2>
  <h3>공격</h3><div class="mut" style="font-size:13.5px;line-height:1.8">왼쪽 조이스틱: 이동 (화면 방향 그대로, 우리 팀은 항상 오른쪽 골대 공격)<br>
- <b>질주 버튼</b>(오른쪽 아래 큰 버튼): 꾹 누르기 = 질주 · 짧게 탭 = 개인기 (조이스틱 옆=크로스오버, 뒤=스텝백, 앞=스핀) · 길게 누른 채 밀기 = 팀 개인기<br>
+ <b>질주 버튼</b>(오른쪽 아래 큰 버튼): 꾹 누르기 = 질주 · <b>짧게 탭 = 선수 시그니처 개인기</b> (조이스틱 옆=크로스·레그스루·비하인드 백, 뒤=스텝백, 앞=스핀·유로) · 길게 누른 채 밀기 = 팀 개인기 (클럽마다 시그니처 ⭐)<br>
  <b>패스</b>(왼쪽): 조이스틱 방향의 동료에게 · <b>스루</b>(왼쪽 위): 동료가 골밑으로 뛰고 그 앞으로 패스<br>
  <b>슛</b>(위): 누르고 있다가 초록 구간에서 떼기 = 점프슛 · <b>위로 밀기 = 림 돌파 후 레이업/덩크</b><br>수비 리바운드·스틸·실점 뒤에는 하프코트를 넘어가서 공격</div>
- <h3 style="margin-top:12px">수비</h3><div class="mut" style="font-size:13.5px;line-height:1.8">질주 버튼: 꾹 = 질주 · 탭 = 선수 전환 · 패스 자리 = 스틸 · 스루 자리 = 자동수비 켜기/끄기 · 슛 자리 = 블록·리바운드 점프</div>
+ <h3 style="margin-top:12px">수비</h3><div class="mut" style="font-size:13.5px;line-height:1.8">조이스틱을 대충 밀어도 <b>내 매치업을 자동으로 따라붙어요</b> (끝까지 밀면 자유 이동) · 상대가 패스하면 받는 선수의 수비수로 자동 전환<br>질주 버튼: 꾹 = 질주 · 탭 = 선수 전환 · 패스 자리 = 스틸 · 스루 자리 = 자동수비 켜기/끄기 · 슛 자리 = 블록·리바운드 점프</div>
  <div class="mut" style="font-size:12px;margin-top:8px">키보드: 이동 WASD · 슛 스페이스 · 레이업 E · 패스 K · 스루 I · 개인기/전환 L · 질주 Shift · 팀 개인기 6/7/8/9</div>
- <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button class="btn sec" onclick="closeModal();tpSettings()">🧩 팀 개인기 설정</button><button class="btn" onclick="closeModal();if(ARC)ARC.paused=false">확인</button></div>`,{lock:true})}
+ <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button class="btn sec" onclick="closeModal();tpSettings()">🧩 개인기 설정</button><button class="btn" onclick="closeModal();if(ARC)ARC.paused=false">확인</button></div>`,{lock:true})}
+function arcMove(pl,kind){const A=ARC;if(A.state!=='live'||A.holder!==pl||A.meter||A.gather||A.drv||pl.mv||pl.stun>0||pl.mvc>0)return false;
+ const nd=nearestDef(pl),d=nd.p,toH=Math.atan2(HOOP.x-pl.x,HOOP.y-pl.y),fx=Math.sin(toH),fy=Math.cos(toH),sig=arcSig(pl);let sg=rnd()<.5?1:-1;
+ if(!kind){if(pl===A.ctrl){const v=inputVec(),fwd=v.x*fx+v.y*fy,side=v.x*fy-v.y*fx;if(Math.abs(side)>.2)sg=side>0?1:-1;
+   kind=fwd<-.5?'step':Math.abs(side)>.4?(MVB[sig.k]?sig.k:'cross'):(v.x||v.y)?(sig.k==='spin'||sig.k==='euro'?sig.k:'spin'):sig.k}
+  else kind=rnd()<.5?sig.k:['cross','btl','btb','spin','step','hes'][Math.floor(rnd()*6)]}
+ const isSig=kind===sig.k,N=isSig?sig.n:MVN[kind]||kind,T={cross:.45,btl:.55,btb:.55,spin:.45,step:.45,hes:.5,euro:.55}[kind]||.45;let vx=fx*4,vy=fy*4,t0=.3;
+ if(kind==='step'){vx=-fx*13;vy=-fy*13}else if(kind==='spin'){vx=fx*11;vy=fy*11}
+ else if(MVB[kind]){const L=kind==='cross'?10:9;vx=fy*sg*L+fx*5;vy=-fx*sg*L+fy*5}
+ else if(kind==='euro'){vx=fy*sg*8+fx*9;vy=-fx*sg*8+fy*9;t0=.4}
+ else if(kind==='hes'){vx=fx*2;vy=fy*2;t0=.18}
+ pl.dash={vx,vy,t:t0};pl.mv={k:kind,t:T,T,d:sg};pl.mvc=pl===A.ctrl?.9:1.6;
+ if(kind==='hes')setTimeout(()=>{if(ARC===A&&A.holder===pl&&A.state==='live')pl.burst=Math.max(pl.burst||0,.65)},260);
+ if(nd.d>=5){arcMsg(isSig?'⭐ '+N:N,isSig?'#ffd84a':'#fff',.6);return true}
+ const bonus={btb:.03,btl:.02,euro:.02}[kind]||0,ch=clamp(.42+(R(pl.p,'dr')-R(d.p,'per'))/120-(kind==='hes'?.06:0)+bonus+(isSig?.1:0),.15,.88),roll=rnd();
+ if(roll<ch){const ankle=roll<ch*(isSig?.35:.25)&&kind!=='hes';d.stun=ankle?1.6:.9;if(ankle)d.fall=1.4;pl.burst=.7;const V=A.v3;if(V&&pl.s===0&&(ankle||isSig))V.punch=1;
+  arcMsg(ankle?`🦶 앵클 브레이커! ${pl.p.name}`:isSig?`⭐ ${pl.p.name} ${N}!`:`💨 ${pl.p.name} ${N} 성공!`,ankle?'#ff5ad1':isSig?'#ffd84a':'#7CFC00',.9)}
+ else{if(rnd()<.1+R(d.p,'stl')/1500){d.p.box.stl++;pl.p.box.to++;arcTurnover(`🖐️ ${d.p.name} ${N} 읽고 스틸!`,d);return true}pl.stun=.3;arcMsg(`${N} 막힘`,'#ddd',.6)}
+ return true}
+/* 수비 보조: 조이스틱을 대충 내 매치업 쪽으로 밀면 이상적인 수비 위치로 끌어준다. 끝까지 밀면 자유 이동 */
+function arcUserMove(c,v,dt){const A=ARC;let sp=arcSpd(c),vx=v.x,vy=v.y;const m=Math.min(1,Math.hypot(vx,vy))||0;
+ if(A.off!==0&&c.s===0&&!A.reb&&A.state==='live'&&m>0){const mm=AP_(A.off,c.i),man=A.holder&&A.holder.s===A.off&&dst(c,A.holder)<Math.min(6,dst(c,mm))?A.holder:mm,onB=man===A.holder,k=onB?.18:.34,gx=man.x+(HOOP.x-man.x)*k,gy=man.y+(HOOP.y-man.y)*k,dx=gx-c.x,dy=gy-c.y,dl=Math.hypot(dx,dy),ux=vx/(Math.hypot(vx,vy)||1),uy=vy/(Math.hypot(vx,vy)||1);
+  if(dl>.35){const tx=dx/dl,ty=dy/dl,dot=ux*tx+uy*ty;if(dot>-.35&&m<.97){const s=dot>.3?.75:.45;let ax=ux*(1-s)+tx*s,ay=uy*(1-s)+ty*s;const n=Math.hypot(ax,ay)||1;sp*=onB?1.15:1.08;const step=Math.min(sp*dt*Math.max(m,.75),dl);c.x+=ax/n*step;c.y+=ay/n*step;clampPl(c);return}}
+  else if(m<.97)return}
+ c.x+=vx*sp*dt;c.y+=vy*sp*dt;clampPl(c)}
+
 ARC_IC.thru='<path d="M3 17 13 7M8 7h5v5"/><path d="M12 19l8-8M15 11h5v5"/>';ARC_IC.run='<path d="M13 3 6 13h5l-1 8 7-10h-5z"/>';
 function arcCtlUpd(){const A=ARC,o=A&&A.off===0;const set=(id,ic,l,sub)=>{const b=$('#'+id);if(b)b.innerHTML=arcIc(ic,l)+(sub?`<small>${sub}</small>`:'')};
- if(o){set('bS','shoot','슛','↑레이업');set('bT','thru','스루');set('bP','pass','패스');set('bM','run','질주','탭 개인기')}
+ if(o){set('bS','shoot','슛','↑레이업');set('bT','thru','스루');set('bP','pass','패스');set('bM','run','질주',esc(arcSig(A&&(A.ctrl||A.holder)).n))}
  else{set('bS','block','블록');set('bT','shield',S.autoDef?'자동 ON':'자동수비');set('bP','steal','스틸');set('bM','run','질주','탭 전환')}
  const t=$('#bT');if(t)t.classList.toggle('on',!o&&!!S.autoDef)}
 function arcCtlInit(){const box=document.querySelector('.arc-btns');if(!box)return;box.className='fc-btns';
  box.innerHTML='<div id="fcTp"></div><button id="bS" class="ab"></button><button id="bT" class="ab"></button><button id="bP" class="ab"></button><button id="bM" class="ab"></button>';
- const row=$('#arcRow');if(row&&!$('#bTp'))row.insertAdjacentHTML('beforeend','<button class="btn sec sm" id="bTp" onclick="tpSettings()">🧩 팀 개인기</button>');
+ const row=$('#arcRow');if(row&&!$('#bTp'))row.insertAdjacentHTML('beforeend','<button class="btn sec sm" id="bTp" onclick="tpSettings()">🧩 개인기 설정</button>');
  const joy=$('#joy'),knob=$('#knob');let jid=null;
  const upd=e=>{const r=joy.getBoundingClientRect();let [dx,dy]=arcLoc2(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));const m=Math.hypot(dx,dy),Rr=joy.offsetWidth/2-12;if(m>Rr){dx*=Rr/m;dy*=Rr/m}knob.style.transform=`translate(${dx}px,${dy}px)`;ARC.joy={x:dx/Rr,y:dy/Rr}};
  joy.onpointerdown=e=>{e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);upd(e)};joy.onpointermove=e=>{if(e.pointerId===jid)upd(e)};
@@ -3701,23 +3751,47 @@ function arcThrough(){const A=ARC,c=A&&A.ctrl;if(!c||A.off!==0||A.state!=='live'
   else{const n=A.pl.slice().sort((a,b)=>dst(a,L)-dst(b,L))[0];if(n.s===0){A.holder=n;A.state='live';A.ctrl=n;updArcBtns()}else{c.p.box.to++;arcTurnover('스루 패스 빗나감',n)}}})}
 function arcTeamPlay(dir){const A=ARC,c=A&&A.ctrl;if(!c||A.off!==0||A.state!=='live'||A.holder!==c||A.meter||A.drv||A.gather||A.paused)return;
  if(A.clear){arcMsg('하프코트를 넘어간 뒤에 쓸 수 있어요','#ffd84a',.8);return}if((A.tpCool||0)>0){arcMsg('팀 개인기 준비 중…','#ddd',.5);return}
- const k=tpGet()[dir],mates=A.pl.filter(p=>p.s===0&&p!==c);A.tpCool=4;
- if(k==='pnr'){const big=mates.slice().sort((a,b)=>R(b.p,'reb')-R(a.p,'reb'))[0],d=AP_(1,c.i);big.ox=c.x+(d.x-c.x)*.55;big.oy=c.y+(d.y-c.y)*.55;big.ovT=1.3;A.tp={k,big,d,c,t:1.2}}
- else if(k==='gng'){const m=bestPassTarget();if(!m){A.tpCool=0;return}A.tp={k,cut:c,m,t:3};arcPass(c,m);c.cut=2.2}
- else if(k==='iso'){const sp=[[3,4],[47,4],[5,25],[45,25]];mates.forEach(m=>{const i=sp.map((q,j)=>j).sort((a,b)=>Math.hypot(sp[b][0]-c.x,sp[b][1]-c.y)-Math.hypot(sp[a][0]-c.x,sp[a][1]-c.y))[0];const q=sp.splice(i,1)[0];m.ox=q[0];m.oy=q[1];m.ovT=4});c.burst=.5;A.tp={k,t:0}}
- else if(k==='stg'){const sh=mates.slice().sort((a,b)=>R(b.p,'thr')-R(a.p,'thr'))[0],side=c.x<25?44:6,others=mates.filter(m=>m!==sh).slice(0,2);sh.ox=side;sh.oy=20;sh.ovT=2.4;
-  others.forEach((m,j)=>{m.ox=side+(side>25?-5:5)*(j+1);m.oy=13+j*5;m.ovT=1.8});A.tp={k,sh,d:AP_(1,sh.i),t:1.3}}
- arcMsg(`🧩 ${TPN[k]}!`,'#7cf',1)}
-function arcExtra(dt){const A=ARC;if(!A)return;A.tpCool=Math.max(0,(A.tpCool||0)-dt);if(A.state==='dead'){A.drv=null;A.tp=null;return}
+ const k=tpGet()[dir],mates=A.pl.filter(p=>p.s===0&&p!==c),sig=CLUB_TP[S.myCode]===k,X=sig?1.3:1;A.tpCool=4;
+ const big=()=>mates.slice().sort((a,b)=>R(b.p,'reb')-R(a.p,'reb'))[0],shooter=()=>mates.slice().sort((a,b)=>R(b.p,'thr')-R(a.p,'thr'))[0];
+ if(k==='pnr'||k==='pnp'||k==='sev'){const b=big(),d=AP_(1,c.i);b.ox=c.x+(d.x-c.x)*.55;b.oy=c.y+(d.y-c.y)*.55;b.ovT=1.3;A.tp={k,big:b,d,c,t:1.2,X};
+  if(k==='sev'){const sp=[[3,4],[47,4],[25,27]];mates.filter(m=>m!==b).forEach((m,j)=>{if(sp[j]){m.ox=sp[j][0];m.oy=sp[j][1];m.ovT=3}});c.burst=.7}}
+ else if(k==='gng'){const m=bestPassTarget();if(!m){A.tpCool=0;return}A.tp={k,cut:c,m,t:3,ret:0,ms:450,X};arcPass(c,m);c.cut=2.2}
+ else if(k==='tri'||k==='post'){const b=big();b.ox=c.x<25?18:32;b.oy=k==='post'?6:10;b.ovT=1.6;A.tp={k,cut:c,m:b,t:3.4,pass:.55,ret:0,ms:400,X}}
+ else if(k==='hho'){const b=big(),toH=Math.atan2(HOOP.x-c.x,HOOP.y-c.y);b.ox=c.x+Math.sin(toH)*3;b.oy=c.y+Math.cos(toH)*3;b.ovT=1;A.tp={k,cut:c,m:b,t:2.6,pass:.6,ret:0,ms:220,X}}
+ else if(k==='iso'){const sp=[[3,4],[47,4],[5,25],[45,25]];mates.forEach(m=>{const i=sp.map((q,j)=>j).sort((a,b)=>Math.hypot(sp[b][0]-c.x,sp[b][1]-c.y)-Math.hypot(sp[a][0]-c.x,sp[a][1]-c.y))[0];const q=sp.splice(i,1)[0];m.ox=q[0];m.oy=q[1];m.ovT=4});c.burst=.5*X;A.tp=null}
+ else if(k==='stg'||k==='splash'){const sh=shooter(),side=c.x<25?44:6,others=mates.filter(m=>m!==sh).slice(0,2);sh.ox=side;sh.oy=k==='splash'?24:20;sh.ovT=2.4;if(k==='splash')sh.burst=1;
+  others.forEach((m,j)=>{m.ox=side+(side>25?-5:5)*(j+1);m.oy=13+j*5;m.ovT=1.8});A.tp={k:'stg',sh,d:AP_(1,sh.i),t:k==='splash'?1.1:1.3,X:k==='splash'?X*1.25:X}}
+ else if(k==='show'){const sp=[[6,9],[44,9],[25,15],[25,32]];mates.forEach((m,j)=>{m.ox=sp[j][0];m.oy=sp[j][1];m.ovT=2.2;m.burst=.9});c.burst=1.1*X;if(sig)A.pl.filter(p=>p.s===1).forEach(p=>p.stun=Math.max(p.stun,.45));A.tp=null}
+ else if(k==='ball'){const m=bestPassTarget();if(!m){A.tpCool=0;return}A.tp={k,n:2,t:.6,X};AP_(1,c.i).stun=.4;arcPass(c,m)}
+ else if(k==='flex'){const cu=mates.slice().sort((a,b)=>a.y-b.y)[0],scr=mates.filter(m=>m!==cu).sort((a,b)=>dst(a,cu)-dst(b,cu))[0];if(scr){scr.ox=cu.x+(25-cu.x)*.25;scr.oy=cu.y+3;scr.ovT=1}cu.cut=2.4;cu.burst=.6;AP_(1,cu.i).stun=1*X;A.tp=null;
+  setTimeout(()=>{if(ARC===A)arcMsg(`✂️ ${cu.p.name} 베이스라인 컷!`,'#7CFC00',.8)},350)}
+ arcMsg(`🧩 ${sig?'⭐ ':''}${TPN[k]}!`,sig?'#ffd84a':'#7cf',1)}
+function arcExtra(dt){const A=ARC;if(!A)return;A.tpCool=Math.max(0,(A.tpCool||0)-dt);
+ if(!S.autoDefV){S.autoDefV=1;S.autoDef=true;save();updArcBtns()}
+ if(A.off!==0&&A.state==='live'){const v=inputVecRaw();A.idleT=(v.x||v.y)?0:(A.idleT||0)+dt;
+  if(A.holder&&A.holder!==A.lastH){A.lastH=A.holder;if(A.idleT>.15&&A.holder.s===A.off){const d=AP_(0,A.holder.i);if(d&&A.ctrl!==d){A.ctrl=d;updArcBtns()}}}}
+ else A.lastH=null;
+ if(A.state==='dead'){A.drv=null;A.tp=null;return}
  if(A.drv){const d=A.drv,c=d.p;if(A.holder!==c||A.state!=='live'||A.off!==0)A.drv=null;else{d.t+=dt;const dx=HOOP.x-c.x,dy=HOOP.y+1.3-c.y,dl=Math.hypot(dx,dy)||1,v=Math.min(dl,arcSpd(c)*1.22*dt);c.x+=dx/dl*v;c.y+=dy/dl*v;clampPl(c);
   if(dl<3.4||(d.t>2.4&&dl<9)){A.drv=null;A.rimP=c;const nd=nearestDef(c),q=clamp(.74+(R(c.p,'lay')-80)/160-(nd.d<3?.14:0),.35,1);A.gather={p:c,t:.22,q}}
   else if(d.t>2.4){A.drv=null;arcMsg('돌파 막힘','#ddd',.6)}}}
  if(A.rimP&&A.state!=='live')A.rimP=null;
- const tp=A.tp;if(tp){tp.t-=dt;
-  if(tp.k==='pnr'&&(tp.t<=0||dst(tp.big,tp.d)<3.2)){if(A.holder===tp.c){tp.d.stun=1.1;tp.c.burst=.8;arcMsg('🧱 스크린 성공 → 롤!','#7CFC00',.8)}tp.big.ovT=0;tp.big.cut=1.8;A.tp=null}
-  else if(tp.k==='gng'){if(A.holder===tp.m&&A.state==='live'&&!tp.ret){tp.ret=1;setTimeout(()=>{const B=ARC;if(B&&B===A&&B.holder===tp.m&&B.state==='live'&&B.off===0){arcPass(tp.m,tp.cut);arcMsg('↩️ 리턴 패스!','#7cf',.6)}},450)}if(tp.t<=0||A.off!==0)A.tp=null}
-  else if(tp.k==='stg'&&tp.t<=0){tp.d.stun=1.3;arcMsg(`🎯 ${tp.sh.p.name} 오픈!`,'#7CFC00',.9);A.tp=null}
-  else if(tp.k==='iso')A.tp=null}}
+ const tp=A.tp;if(!tp)return;tp.t-=dt;const X=tp.X||1;
+ if(A.off!==0){A.tp=null;return}
+ if(tp.k==='pnr'||tp.k==='pnp'||tp.k==='sev'){if(tp.t<=0||dst(tp.big,tp.d)<3.2){if(A.holder===tp.c){tp.d.stun=1.1*X;tp.c.burst=.8*X;arcMsg(tp.k==='pnp'?'🧱 스크린 → 팝 아웃!':'🧱 스크린 성공 → 롤!','#7CFC00',.8)}tp.big.ovT=0;
+   if(tp.k==='pnp'){tp.big.ox=tp.big.x<25?8:42;tp.big.oy=20;tp.big.ovT=2;AP_(1,tp.big.i).stun=Math.max(AP_(1,tp.big.i).stun,.6*X)}else tp.big.cut=1.8;A.tp=null}}
+ else if(tp.k==='gng'||tp.k==='tri'||tp.k==='post'||tp.k==='hho'){
+  if(tp.pass!=null&&tp.pass>0){tp.pass-=dt;if(tp.pass<=0){if(A.holder===tp.cut&&A.state==='live'&&!A.meter&&!A.drv&&!A.gather){arcPass(tp.cut,tp.m);if(tp.k==='tri')tp.cut.cut=2.2;else if(tp.k==='hho'){AP_(1,tp.cut.i).stun=.9*X}}else{A.tp=null;return}}}
+  else if(A.holder===tp.m&&A.state==='live'&&!tp.ret){tp.ret=1;
+   if(tp.k==='post'){setTimeout(()=>{const B=ARC;if(B===A&&B.holder===tp.m&&B.state==='live'&&!B.meter){tp.m.mvc=0;arcMove(tp.m,'spin')}},350);A.tp=null;return}
+   setTimeout(()=>{const B=ARC;if(B&&B===A&&B.holder===tp.m&&B.state==='live'&&B.off===0){arcPass(tp.m,tp.cut);if(tp.k==='hho')tp.cut.burst=.8*X;arcMsg(tp.k==='hho'?'🤝 핸드오프!':'↩️ 리턴 패스!','#7cf',.6)}},tp.ms||450)}
+  if(tp.t<=0)A.tp=null}
+ else if(tp.k==='stg'&&tp.t<=0){tp.d.stun=1.3*X;arcMsg(`🎯 ${tp.sh.p.name} 오픈!`,'#7CFC00',.9);A.tp=null}
+ else if(tp.k==='ball'){if(A.state==='live'&&A.holder&&A.holder.s===0&&tp.t<=0&&!A.meter&&!A.drv&&!A.gather){const h=A.holder;
+   const m=A.pl.filter(p=>p.s===0&&p!==h).map(p=>[p,nearestDef(p).d-dst(h,p)*.08]).sort((a,b)=>b[1]-a[1])[0][0];AP_(1,h.i).stun=Math.max(AP_(1,h.i).stun,.5*X);
+   if(tp.n>0){tp.n--;tp.t=.6;arcPass(h,m);arcMsg('⚡ 원터치 패스!','#7cf',.5)}else{AP_(1,h.i).stun=1.1*X;arcMsg(`🎯 ${h.p.name} 완전 오픈!`,'#7CFC00',.9);A.tp=null}}
+  else if(A.state==='live'&&A.holder&&A.holder.s===0&&tp.t<-.6)A.tp=null}}
+
 function arcStep(dt){arcStepOld(dt);arcExtra(dt)}
 
 /* ================== 경기 종료 ================== */
