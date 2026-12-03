@@ -339,7 +339,7 @@ details.help[open]>summary::after{content:"▴"}
 <div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
 
 <script>
-const GAME_VER='2026.12.03.9.2'; /* 앱 자동 업데이트용 버전 */
+const GAME_VER='2026.12.03.9.3'; /* 앱 자동 업데이트용 버전 */
 /* ================== 데이터 ================== */
 const SK=['dr','pa','mid','lay','dnk','thr','stl','blk','scr','per','tmd','iq','reb'];
 const SN={dr:'드리블',pa:'패스',mid:'미들점퍼',lay:'레이업',dnk:'덩크',thr:'3점슛',stl:'스틸',blk:'블록',scr:'스크린',per:'퍼리미터 수비',tmd:'팀수비 BQ',iq:'작전수행',reb:'리바운드'};
@@ -3573,11 +3573,11 @@ function arcLoc(a,n,rate,dt){if(a.loc==null){hlClip(a,n,{rs:0,fade:.14});a.loc=n
 function arcAnim(A,V,p,a,dt,rdt){const h=A.holder,hw=arcW(HOOP.x,HOOP.y),toH=Math.atan2(hw[0]-a.x,hw[1]-a.z),bw=V.lb||[a.x,0,a.z],toB=Math.atan2(bw[0]-a.x,bw[2]-a.z);
  const user=A.meter&&p===A.ctrl&&p===h,shooting=(A.gather&&A.gather.p===p)||user,fs=a.scl*HL_FT;
  if(shooting&&!a.shoot){a.shoot=1;const ty=arcType(p,false),rim=ty==='lay'||ty==='dunk';a.sk=ty;a.actT=99;a.liftT=ty==='dunk'?1.8:0;
-  if(rim){hlClip(a,'runjump',{from:0,rate:user?.45:.8,stop:.36,rs:0,fade:.1});a.ov=ty==='dunk'?3:2}
+  if(rim){hlClip(a,'runjump',{from:0,rate:user?.45:.95,stop:.36,rs:0,fade:.1});a.ov=ty==='dunk'?3:2}
   else{hlClip(a,'jump',{from:user?.4:.61,rate:user?1.45:1.3,stop:1.12,rs:0,fade:.1});a.ov=1}
   a.ovP=0;a.ovWT=1;a.ovK=12;a.relT=0;a.shT=0}
  if(a.shoot&&a.ov===1&&!a.relT){a.shT+=dt;a.ovP=.5*clamp(user&&A.meter?A.meter.t/.6:a.shT/.25,0,1)}
- if(!shooting&&a.shoot){a.shoot=0;a.cur.stop=null;a.cur.r=a.cur.n==='runjump'?1.2:1;a.relT=.001;a.actT=.62}
+ if(!shooting&&a.shoot){a.shoot=0;a.cur.stop=null;a.cur.r=a.cur.n==='runjump'?1:1;a.relT=.001;a.actT=.62}
  if(a.relT>0){a.relT+=dt;a.ovP=a.ov===1?.5+.5*clamp(a.relT/.14,0,1):clamp(a.relT/.18,0,1);if(a.relT>.42){a.ovWT=0;a.liftT=0;if(a.relT>.5)a.relT=0}}
  a.lift+=((a.liftT||0)-a.lift)*Math.min(1,dt*7);
  if(!a.shoot){
@@ -3771,9 +3771,11 @@ function arcExtra(dt){const A=ARC;if(!A)return;A.tpCool=Math.max(0,(A.tpCool||0)
  if(A.off!==0&&A.state==='live'){const v=inputVecRaw();A.idleT=(v.x||v.y)?0:(A.idleT||0)+dt;
   if(A.holder&&A.holder!==A.lastH){A.lastH=A.holder;if(A.idleT>.15&&A.holder.s===A.off){const d=AP_(0,A.holder.i);if(d&&A.ctrl!==d){A.ctrl=d;updArcBtns()}}}}
  else A.lastH=null;
+ if(A.gather&&A.gather!==A.lastG){A.lastG=A.gather;const p=A.gather.p;if(!A.carry||A.carry.p!==p){const ty=arcType(p,false);if(ty==='lay'||ty==='dunk'){const dx=HOOP.x-p.x,dy=HOOP.y+1-p.y,dl=Math.hypot(dx,dy)||1;A.carry={p,vx:dx/dl,vy:dy/dl,sp:Math.min(arcSpd(p)*.9,dl*2.4),t:0,T:.6}}}}
+ if(A.carry){const q=A.carry,p=q.p;q.t+=dt;const k=1-q.t/q.T;if(k<=0)A.carry=null;else{const e=k*k*(3-2*k);p.x+=q.vx*q.sp*e*dt;p.y+=q.vy*q.sp*e*dt;clampPl(p);p.ovT=.15;p.ox=p.x;p.oy=p.y}}
  if(A.state==='dead'){A.drv=null;A.tp=null;return}
  if(A.drv){const d=A.drv,c=d.p;if(A.holder!==c||A.state!=='live'||A.off!==0)A.drv=null;else{d.t+=dt;const dx=HOOP.x-c.x,dy=HOOP.y+1.3-c.y,dl=Math.hypot(dx,dy)||1,v=Math.min(dl,arcSpd(c)*1.22*dt);c.x+=dx/dl*v;c.y+=dy/dl*v;clampPl(c);
-  if(dl<3.4||(d.t>2.4&&dl<9)){A.drv=null;A.rimP=c;const nd=nearestDef(c),q=clamp(.74+(R(c.p,'lay')-80)/160-(nd.d<3?.14:0),.35,1);A.gather={p:c,t:.22,q}}
+  if(dl<3.4||(d.t>2.4&&dl<9)){A.drv=null;A.rimP=c;const nd=nearestDef(c),q=clamp(.74+(R(c.p,'lay')-80)/160-(nd.d<3?.14:0),.35,1);A.gather={p:c,t:.34,q};A.carry={p:c,vx:dx/dl,vy:dy/dl,sp:arcSpd(c)*1.15,t:0,T:.62}}
   else if(d.t>2.4){A.drv=null;arcMsg('돌파 막힘','#ddd',.6)}}}
  if(A.rimP&&A.state!=='live')A.rimP=null;
  const tp=A.tp;if(!tp)return;tp.t-=dt;const X=tp.X||1;
